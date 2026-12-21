@@ -1,0 +1,180 @@
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+.shortcuts button {
+    text-align: left;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #ffffff17;
+    height: clamp(52px, 4.6vw, 68px);
+    position: relative;
+}
+.shortcuts button:hover {
+    background: #ffffff32;
+}
+.shortcuts strong {
+    font-size: clamp(14px, 1.02vw, 18px);
+    font-weight: 715;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    padding-right: 8px;
+    overflow-wrap: anywhere;
+}
+.shortcuts .cover,
+.shortcuts button > img,
+.shortcuts .love-art,
+.rail .love-art {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 78%;
+    box-shadow: 3px 0 16px #0002;
+}
+.love-art {
+    background: linear-gradient(135deg, #3922b5, #744de6 46%, #b5f0de);
+    display: grid;
+    place-items: center;
+    color: white;
+}
+.love-art svg {
+    width: 40%;
+    height: 40%;
+}
+.shortcut-play {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 9px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: black;
+    box-shadow: 0 2px 12px #0005;
+    opacity: 0;
+}
+.shortcut-play svg {
+    fill: currentColor;
+    width: 17px;
+}
+.shortcuts button:hover .shortcut-play,
+.shortcut-play.active {
+    opacity: 1;
+}
+.home-section {
+    margin-top: 32px;
+}
+.section-heading h2 {
+    font-size: clamp(22px, 1.65vw, 30px);
+    letter-spacing: -0.04em;
+}
+.shelf-actions {
+    gap: 5px;
+}
+.shelf-actions .icon {
+    width: 28px;
+    height: 28px;
+    background: #242426;
+}
+.shelf-actions .icon:hover {
+    background: #343434;
+}
+.shelf-actions svg {
+    width: 17px;
+}
+.show-all {
+    font-size: 13px;
+    color: var(--dim);
+    font-weight: 680;
+    margin-right: 9px;
+}
+.show-all:hover {
+    color: white;
+    text-decoration: underline;
+}
+.shelf {
+    --columns: 6;
+    grid-auto-columns: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+}
+.shelf .cover,
+.cards .cover {
+    border-radius: 7px;
+}
+.shelf .song-label strong,
+.cards .song-label strong {
+    font-weight: 630;
+}
+.mix-card .art {
+    border-radius: 7px;
+    overflow: hidden;
+    border-bottom: 6px solid var(--mix);
+}
+.mix-card .cover {
+    border-radius: 0;
+}
+.mix-logo {
+    position: absolute;
+    top: 6%;
+    left: 6%;
+    color: white;
+    background: #101010b0;
+    width: 17%;
+    height: 17%;
+    padding: 3px;
+    border-radius: 50%;
+}
+.mix-caption {
+    position: absolute;
+    bottom: 6%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: flex-end;
+}
+.mix-caption b {
+    background: var(--mix);
+    color: #090909;
+    font-size: clamp(13px, 1.45cqw, 24px);
+    padding: 2px 5px;
+    font-weight: 855;
+    letter-spacing: -0.055em;
+    line-height: 1.12;
+}
+.mix-caption b + b {
+    font-size: clamp(20px, 2.2cqw, 38px);
+    padding: 0 6px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.07em;
+}
+.mix-artists {
+    margin-top: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    color: #b3b3b3;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.38;
+}
+.mix-card .card-play {
+    bottom: auto;
+    top: 8px;
+    right: 8px;
+}
+.mix-card .card-play:focus-visible {
+    opacity: 1;
+}

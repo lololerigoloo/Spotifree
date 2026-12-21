@@ -1,0 +1,7 @@
+**/node_modules/
+**/dist/
+**/coverage/
+**/.venv/
+**/media/
+**/.env*
+**/package-lock.json

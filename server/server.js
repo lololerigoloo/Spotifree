@@ -1,0 +1,103 @@
+/* eslint-disable no-console */
+const createApp = require('./app');
+const pool = require('./db/postgres');
+const { HTTP_STATUS } = require('./utils/http');
+const spotifyLogin = require('./routes/spotify.router');
+const SpotifyService = require('./services/spotify.service');
+const MusicService = require('./services/music.service');
+const DownloadService = require('./services/download.service');
+const MediaService = require('./services/media.service');
+const DiscordService = require('./services/discord.service');
+const CrawlerService = require('./services/crawler.service');
+
+const DEFAULT_PORT = 5020;
+const PORT = Number(process.env.PORT) || DEFAULT_PORT;
+
+class Server {
+    constructor() {
+        this.discord = new DiscordService();
+        this.media = new MediaService({ discord: this.discord });
+        const music = new MusicService(pool, this.media, this.discord);
+        const downloads = new DownloadService(pool, this.media, this.discord);
+        this.crawler = new CrawlerService(new SpotifyService(), music, downloads);
+        this.app = createApp({
+            port: PORT,
+            loginReady: () => this.loginServer?.listening,
+            music,
+            downloads,
+            crawler: this.crawler,
+            media: this.media,
+            discord: this.discord,
+        });
+    }
+
+    launch() {
+        this.server = this.app.listen(PORT, '127.0.0.1', (error) => {
+            // Express 5 transmet aussi les échecs d’écoute au callback.
+            if (error) {
+                console.error(
+                    error.code === 'EADDRINUSE'
+                        ? `Le port ${PORT} est déjà utilisé. Aucun nouveau crawler lancé.`
+                        : error.message
+                );
+                process.exitCode = 1;
+                return;
+            }
+            console.log(`Serveur sur http://127.0.0.1:${PORT}`);
+            console.log(`Swagger sur http://127.0.0.1:${PORT}/api`);
+
+            if (PORT !== spotifyLogin.PORT) this.loginServer = spotifyLogin.listenForLogin();
+            this.media.storage.inspect().catch((error) => console.error('Stockage', error.message));
+
+            // Démarrage automatique du crawler
+            if (process.env.CRAWLER_ENABLED !== 'false') {
+                this.crawler.start();
+            }
+        });
+    }
+
+    /**
+     * Arrête le serveur et ferme les connexions PostgreSQL.
+     */
+    async shutdown() {
+        console.log('Arrêt du serveur...');
+
+        if (this.loginServer?.listening) {
+            await new Promise((resolve) => this.loginServer.close(resolve));
+        }
+        await this.crawler.stop();
+
+        if (this.server) {
+            await new Promise((resolve, reject) => {
+                this.server.close((err) => {
+                    if (err) return reject(err);
+                    resolve();
+                });
+            });
+        }
+
+        await this.discord.stop();
+        await pool.end();
+
+        console.log('Serveur arrêté');
+    }
+}
+
+const server = new Server();
+
+// Démarrage uniquement si le fichier est exécuté directement
+if (require.main === module) {
+    server.launch();
+
+    const shutdown = () => {
+        server.shutdown().catch((err) => {
+            if (!err.status || err.status >= HTTP_STATUS.SERVER_ERROR) console.error(err.message);
+            process.exitCode = 1;
+        });
+    };
+
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+}
+
+module.exports = server;

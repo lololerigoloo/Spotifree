@@ -1,0 +1,109 @@
+.crawler {
+    max-width: 780px;
+}
+.crawler-state,
+.crawler form,
+.crawler-song,
+.crawler-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.crawler-state {
+    background: #202020;
+    padding: 20px;
+    border-radius: 14px;
+    flex-wrap: wrap;
+}
+.crawler-state div {
+    margin-right: auto;
+}
+.crawler-state svg,
+.crawler-link {
+    color: var(--accent);
+}
+.crawler p {
+    color: var(--dim);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+.crawler-link {
+    margin: 16px 0 32px;
+    font-weight: 600;
+}
+.crawler form {
+    margin-top: 18px;
+    background: #282828;
+    padding: 6px 6px 6px 18px;
+    border-radius: 32px;
+}
+.crawler input,
+.crawler-song .song-label {
+    flex: 1;
+    min-width: 0;
+}
+.crawler-song {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.crawler-song .cover {
+    width: 50px;
+    border-radius: 6px;
+}
+.crawler-song button {
+    border: 1px solid #666;
+    padding: 8px 14px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 650;
+}
+.crawler-song button:enabled:hover {
+    border-color: white;
+}
+@container (max-width:500px) {
+    .crawler form svg {
+        display: none;
+    }
+    .crawler-song {
+        gap: 7px;
+    }
+    .crawler-song .cover {
+        width: 36px;
+    }
+    .crawler-song button {
+        padding: 7px;
+        font-size: 12px;
+    }
+}
+.discovery-settings {
+    background: #202020;
+    padding: 18px 20px;
+    border-radius: 14px;
+    margin: 0 0 28px;
+}
+.discovery-settings summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+.discovery-settings label {
+    display: block;
+    margin-top: 18px;
+    font-size: 15px;
+}
+.discovery-settings input {
+    accent-color: var(--accent);
+}
+.discovery-settings input:not([type='checkbox']) {
+    display: block;
+    width: 100%;
+    margin-top: 9px;
+}
+.discovery-settings input[type='text'] {
+    background: #121212;
+    padding: 12px;
+    border-radius: 8px;
+}
+.discovery-settings button {
+    margin-top: 16px;
+}

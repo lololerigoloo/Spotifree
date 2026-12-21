@@ -1,0 +1,50 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "author": "LOG2440",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "seed": "node --env-file-if-exists=.env db/seed.js",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --detectOpenHandles --verbose",
+    "coverage": "npm test -- --coverage",
+    "lint": "eslint ./",
+    "token": "node --env-file=.env routes/spotify.router.js",
+    "format": "prettier --ignore-path ../.prettierignore --write \"*.{js,mjs}\" \"{config,db,repositories,routes,services,tests,utils}/**/*.js\" package.json",
+    "format:check": "prettier --ignore-path ../.prettierignore --check \"*.{js,mjs}\" \"{config,db,repositories,routes,services,tests,utils}/**/*.js\" package.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.13",
+    "@eslint/js": "^10.0.1",
+    "cross-env": "10.1.0",
+    "eslint": "^10.13.0",
+    "eslint-plugin-jest": "^29.17.0",
+    "globals": "^17.13.0",
+    "jest": "^30.5.2",
+    "prettier": "3.10.3",
+    "supertest": "^7.3.1"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "8.23.1",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "./app.js",
+      "./services/**/*.js",
+      "./routes/**/*.js",
+      "./repositories/**/*.js"
+    ],
+    "transformIgnorePatterns": [
+      "!node_modules/"
+    ]
+  }
+}

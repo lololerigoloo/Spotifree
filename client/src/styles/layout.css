@@ -1,0 +1,350 @@
+.app {
+    display: grid;
+    height: 100dvh;
+    background: black;
+    padding: 0 8px;
+    grid-template-rows: var(--top) minmax(0, 1fr) var(--player);
+    grid-template-columns: var(--side-width) minmax(0, 1fr);
+    column-gap: 8px;
+}
+.app.with-details {
+    grid-template-columns: var(--side-width) minmax(0, 1fr) clamp(275px, 23vw, 420px);
+}
+.topbar,
+.top-left,
+.find,
+.search,
+.account,
+.browse,
+.brand,
+.section-heading,
+.list-controls,
+.play-list,
+.mode,
+.sort,
+.action,
+.shelf-actions,
+.page-heading,
+.toast,
+.option,
+.warning,
+.pagination,
+.filters,
+.recovery-row,
+.recovery-row a,
+.upload,
+aside header,
+.playing-panel header,
+.playing-title {
+    display: flex;
+    align-items: center;
+}
+.topbar {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr min(46%, 580px) 1fr;
+    gap: 14px;
+    padding: 0 10px;
+}
+.top-left,
+.account,
+.find {
+    gap: 10px;
+}
+.brand {
+    font-weight: 840;
+    letter-spacing: -1.1px;
+    font-size: 23px;
+    gap: 9px;
+    margin-right: 10px;
+}
+.brand img {
+    width: 34px;
+}
+.find > .icon,
+.search {
+    background: #202020;
+    border-radius: 30px;
+    height: 46px;
+}
+.find > .icon {
+    width: 46px;
+}
+.find > .icon.active,
+.find > .icon:hover {
+    background: #242424;
+    color: white;
+}
+.find > .icon svg,
+.search > svg {
+    width: 23px;
+    height: 23px;
+}
+.search {
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    color: var(--dim);
+}
+.search:hover {
+    border-color: #424242;
+    background: #272727;
+}
+.search:focus-within {
+    border-color: white;
+}
+.search input {
+    flex: 1;
+    outline: 0;
+    color: white;
+    font-size: 15px;
+}
+.search input::placeholder {
+    color: var(--dim);
+}
+.search kbd {
+    font:
+        500 12px 'DM Sans Variable',
+        sans-serif;
+    padding: 3px 6px;
+    border: 1px solid #484848;
+    border-radius: 5px;
+}
+.account {
+    justify-self: end;
+    gap: 12px;
+}
+.avatar {
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #ff795f;
+    box-shadow: 0 0 0 6px #222;
+    color: black;
+    font-weight: 800;
+    position: relative;
+}
+.avatar i {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    right: -1px;
+    bottom: 0;
+    border-radius: 100%;
+    border: 2px solid #222;
+    background: #d09a4a;
+}
+.avatar i.online {
+    background: var(--accent);
+}
+.browse svg {
+    width: 23px;
+    height: 23px;
+}
+.hamburger {
+    display: none;
+}
+main,
+aside,
+.playing-panel {
+    min-height: 0;
+    border-radius: 8px;
+    background: var(--bg);
+}
+main,
+.playing-panel,
+.side-content {
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff32 transparent;
+    overscroll-behavior: contain;
+}
+main {
+    grid-column: 2;
+    grid-row: 2;
+    container-type: inline-size;
+}
+main.home {
+    background:
+        linear-gradient(180deg, #19394b 0, #1a2e3b 164px, #121212 355px) no-repeat,
+        var(--bg);
+}
+.content {
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 20px var(--gutter) 42px;
+}
+aside {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+}
+aside header {
+    padding: 13px 0 16px;
+    gap: 12px;
+    flex-direction: column;
+}
+aside header .icon svg {
+    width: 23px;
+    height: 23px;
+}
+.add-list {
+    background: #222;
+    width: 35px;
+    height: 35px;
+    color: #ddd;
+}
+.side-content {
+    width: 100%;
+    scrollbar-width: none;
+    padding: 6px 0;
+}
+nav {
+    display: grid;
+    gap: 13px;
+    justify-items: center;
+}
+.rail {
+    margin-bottom: 13px;
+}
+.rail button,
+.playlists button {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.rail button:nth-child(2) {
+    background: #006450;
+    color: #4df78a;
+}
+.rail button:nth-child(3) {
+    background: #15366c;
+    color: #79deff;
+}
+.playlists .cover,
+.mix-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 79%;
+    border-radius: 6px;
+}
+.rail button:hover,
+.playlists button:hover {
+    filter: brightness(1.25);
+}
+.rail svg {
+    width: 22px;
+    height: 22px;
+}
+.playlists .round-art {
+    border-radius: 50%;
+}
+.side-bottom {
+    color: #bdbdbd;
+    margin-top: auto;
+    padding: 14px;
+    width: 100%;
+}
+.scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    z-index: 6;
+}
+aside.open {
+    z-index: 7;
+    position: fixed;
+    inset: var(--top) auto var(--player) 8px;
+    width: min(285px, 92vw);
+    align-items: stretch;
+    box-shadow: 0 6px 50px #0007;
+}
+aside.open header {
+    flex-direction: row;
+    padding: 12px 16px;
+}
+aside.open header .add-list {
+    margin-left: auto;
+}
+aside.open nav {
+    gap: 3px;
+    padding: 0 10px;
+}
+aside.open nav button,
+aside.open .side-bottom {
+    width: 100%;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 0 14px;
+    justify-content: flex-start;
+    color: #ccc;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+aside.open nav button:hover,
+aside.open nav button.selected {
+    background: #2a2a2a;
+    color: white;
+}
+aside.open .side-bottom {
+    padding: 14px 24px;
+    min-height: 55px;
+}
+aside.open .playlists button {
+    height: 51px;
+}
+aside.open .playlists .cover,
+aside.open .mix-thumb {
+    height: 36px;
+    width: 36px;
+}
+aside.open .playlists span:last-child {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.side-title {
+    margin: 18px 24px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+    font-weight: 700;
+    color: #aaa;
+}
+.filters {
+    gap: 8px;
+    overflow: auto;
+    scrollbar-width: none;
+    padding: 1px 0 16px;
+}
+.filters button {
+    padding: 7px 15px;
+    border-radius: 20px;
+    background: #ffffff19;
+    font-size: 14px;
+    font-weight: 560;
+    white-space: nowrap;
+    flex: none;
+}
+.filters button:hover {
+    background: #ffffff30;
+}
+.filters button[aria-pressed='true'] {
+    background: white;
+    color: #111;
+}

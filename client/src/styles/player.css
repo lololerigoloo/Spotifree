@@ -1,0 +1,231 @@
+.player {
+    grid-column: 1 / -1;
+    background: var(--bar);
+    z-index: 8;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 40%) minmax(0, 1fr);
+    gap: 20px;
+    padding: 0 clamp(18px, 2vw, 38px);
+}
+.now,
+.tools,
+.buttons,
+.timeline,
+.volume,
+.large-label,
+dialog header,
+dialog h3 {
+    display: flex;
+    align-items: center;
+}
+.now {
+    gap: 14px;
+    min-width: 0;
+}
+.now .cover {
+    width: 58px;
+    border-radius: 7px;
+}
+.now .song-label {
+    gap: 5px;
+}
+.now-song:hover strong {
+    text-decoration: underline;
+}
+.buttons {
+    gap: 11px;
+    justify-content: center;
+}
+.buttons > :nth-child(2),
+.buttons > :nth-child(4) {
+    color: white;
+}
+.buttons > :nth-child(2) svg,
+.buttons > :nth-child(4) svg {
+    width: 19px;
+    height: 19px;
+}
+.buttons .primary-play,
+.primary-play:not(:disabled):hover {
+    background: #fafafa;
+    color: #151516;
+    width: 39px;
+    height: 39px;
+    margin: 0 5px;
+}
+.primary-play:hover {
+    transform: scale(1.055);
+}
+.primary-play svg.lucide-play,
+.card-play svg.lucide-play {
+    margin-left: 2px;
+}
+.timeline {
+    margin-top: 7px;
+    gap: 11px;
+    color: #b5b5bc;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+}
+.timeline span {
+    min-width: 30px;
+}
+.timeline span:first-child {
+    text-align: right;
+}
+.tools {
+    gap: 14px;
+    justify-content: flex-end;
+}
+.volume {
+    gap: 6px;
+    width: min(145px, 48%);
+}
+.range {
+    --color: var(--accent);
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    background: linear-gradient(to right, var(--color) var(--fill), #48484e var(--fill)) center / 100% 4px
+        no-repeat;
+}
+.range::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--color);
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+}
+.range::-moz-range-thumb {
+    border: 0;
+    background: var(--color);
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+}
+.volume .range {
+    --color: #e4e4e8;
+}
+.range:hover {
+    --color: var(--accent);
+}
+.playing-panel {
+    padding: 0 16px 22px;
+    scrollbar-width: none;
+}
+.playing-panel header {
+    min-height: 60px;
+    gap: 6px;
+}
+.playing-panel header strong {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 735;
+    letter-spacing: -0.02em;
+}
+.playing-panel header .icon {
+    width: 29px;
+    height: 29px;
+}
+.big-art {
+    display: block;
+    width: 100%;
+}
+.big-art .cover {
+    border-radius: 7px;
+}
+.playing-title {
+    justify-content: space-between;
+    margin: 19px 0 24px;
+    gap: 8px;
+}
+.playing-title div {
+    min-width: 0;
+}
+.playing-title button:not(.icon),
+.credits button {
+    color: var(--dim);
+    display: block;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.playing-title button.playing-name {
+    font-size: clamp(21px, 1.47vw, 28px);
+    font-weight: 770;
+    line-height: 1.2;
+    color: white;
+    letter-spacing: -0.035em;
+    margin-bottom: 5px;
+}
+.playing-title button:not(.icon):hover,
+.credits button:hover {
+    text-decoration: underline;
+}
+.playing-title .icon svg {
+    width: 23px;
+    height: 23px;
+}
+.playing-box {
+    background: #202020;
+    border-radius: 9px;
+    padding: 12px 15px 14px;
+    margin-top: 15px;
+}
+.playing-box header {
+    min-height: 30px;
+    margin-bottom: 8px;
+}
+.next-box .queue-row {
+    padding: 7px 0;
+    gap: 11px;
+}
+.next-box .queue-row .cover {
+    width: 42px;
+}
+.next-box .song-label strong {
+    font-size: 14px;
+}
+.next-box .song-label span {
+    font-size: 13px;
+}
+.credits button {
+    font-weight: 570;
+    color: #eee;
+    margin: 14px 0 5px;
+    font-size: 15px;
+}
+.credits span {
+    display: block;
+    color: var(--dim);
+    font-size: 14px;
+    margin-top: 2px;
+    font-weight: 430;
+}
+.player {
+    padding: 0 15px;
+    grid-row: 3;
+}
+.player .range {
+    --color: #fff;
+}
+.player .range:hover {
+    --color: var(--accent);
+}
+.player .buttons {
+    gap: 12px;
+}
+.player .primary-play {
+    height: 35px;
+    width: 35px;
+}
+.player .primary-play:hover {
+    height: 35px;
+    width: 35px;
+}
+.player .timeline {
+    margin-top: 4px;
+}
+.player .now .cover {
+    width: 55px;
+}

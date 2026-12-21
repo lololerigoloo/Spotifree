@@ -1,0 +1,298 @@
+.section-heading {
+    justify-content: space-between;
+    margin: 0 0 16px;
+    min-height: 32px;
+    gap: 10px;
+}
+.shelf,
+.cards {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.shelf {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+    grid-template-columns: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+}
+.cards {
+    row-gap: 28px;
+}
+.song-card {
+    min-width: 0;
+    position: relative;
+    scroll-snap-align: start;
+}
+.card-main {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border-radius: 10px;
+}
+.card-main:focus-visible {
+    outline-offset: -2px;
+}
+.art {
+    display: block;
+    position: relative;
+}
+.cover {
+    background: #29282e;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 10px;
+    flex: none;
+    color: var(--dim);
+}
+.cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.cover > svg {
+    width: 45%;
+    height: 45%;
+}
+.card-main .cover img {
+    transition: transform 0.25s;
+}
+.card-main:hover .cover img {
+    transform: scale(1.035);
+}
+.song-label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+    text-align: left;
+}
+.card-main .song-label {
+    margin-top: 11px;
+}
+.song-label strong,
+.song-label > span,
+.album-link,
+.added {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.song-label strong {
+    font-size: 15px;
+    letter-spacing: -0.015em;
+    font-weight: 660;
+}
+.song-label > span {
+    color: var(--dim);
+    font-size: 14px;
+}
+.card-play,
+.card-menu {
+    position: absolute;
+    opacity: 0;
+    transition: 0.18s;
+}
+.card-play {
+    right: 9px;
+    bottom: 9px;
+    background: var(--accent);
+    color: #1a1412;
+    border-radius: 50%;
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    transform: translateY(4px);
+    box-shadow: 0 2px 14px #0003;
+}
+.card-play svg {
+    width: 17px;
+}
+.card-menu,
+.card-menu:not(:disabled):hover {
+    right: 7px;
+    top: 7px;
+    background: #111b;
+    color: white;
+}
+.song-card:hover .card-play,
+.song-card:hover .card-menu,
+.song-card:focus-within .icon,
+.card-play.visible {
+    opacity: 1;
+    transform: none;
+}
+.artists .cover {
+    border-radius: 50%;
+}
+.groups.artists .song-label {
+    text-align: center;
+}
+.page-heading {
+    gap: 24px;
+    padding: 16px 0 25px;
+}
+.page-heading .cover {
+    width: min(25%, 175px);
+}
+.page-heading p,
+dialog p {
+    color: var(--dim);
+    margin-top: 10px;
+    line-height: 1.55;
+}
+.page-heading + .songs .section-heading {
+    margin-top: 0;
+}
+.list-actions {
+    margin-bottom: 12px;
+}
+.list-controls,
+.play-list {
+    gap: 15px;
+}
+.sort {
+    gap: 8px;
+    color: #b8b7c0;
+    font-size: 14px;
+    position: relative;
+}
+.sort svg,
+.mode svg {
+    width: 18px;
+    height: 18px;
+}
+.sort select {
+    appearance: none;
+    outline-offset: 5px;
+    font-weight: 550;
+}
+.sort option {
+    background: #222;
+}
+.mode {
+    padding-left: 13px;
+    border-left: 1px solid #323236;
+    gap: 4px;
+    height: 22px;
+}
+.mode .icon {
+    width: 29px;
+    height: 29px;
+    border-radius: 5px;
+}
+.mode .icon.active {
+    background: #1ed76018;
+}
+.track-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1.28fr) minmax(0, 1fr) minmax(115px, 0.57fr) 38px 54px 34px;
+    gap: 14px;
+    align-items: center;
+    color: var(--dim);
+    font-size: 14px;
+    padding: 0 6px;
+}
+.track-row > :first-child,
+.length,
+.labels > svg {
+    justify-self: center;
+}
+.labels {
+    height: 40px;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 620;
+    color: #95949f;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 5px;
+}
+.labels svg {
+    width: 16px;
+    height: 16px;
+}
+.song {
+    height: 63px;
+    border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+}
+.song:hover,
+.queue-row:hover {
+    background: #ffffff0a;
+}
+.number {
+    width: 34px;
+    height: 36px;
+}
+.number > svg,
+.song:hover .number span {
+    display: none;
+}
+.song:hover .number > svg {
+    display: inline;
+    width: 16px;
+}
+.track-name,
+.now-song,
+.queue-row {
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    gap: 13px;
+}
+.track-name .cover,
+.queue-row .cover {
+    width: 44px;
+    border-radius: 5px;
+}
+.selected .song-label strong,
+.selected .number {
+    color: var(--accent);
+}
+.song .icon:not(.active) {
+    color: #95949f;
+}
+.song .icon:hover {
+    color: white;
+}
+.song .icon svg {
+    width: 18px;
+    height: 18px;
+}
+.album-link {
+    text-align: left;
+}
+.length .file-state {
+    display: none;
+}
+.empty {
+    color: var(--dim);
+    padding: 40px 0;
+}
+.page-heading h1 {
+    font-size: clamp(30px, 4cqw, 52px);
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 14px;
+    color: #ccc;
+    margin: 12px 0 18px;
+}
+.pagination .icon {
+    background: #262626;
+}
+.play-list,
+.list-controls {
+    gap: 12px;
+}

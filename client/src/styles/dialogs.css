@@ -1,0 +1,122 @@
+dialog {
+    padding: 0;
+    color: white;
+    background: #1b1b1f;
+    border-radius: 18px;
+    border: 1px solid #36363b;
+    width: min(92vw, 420px);
+    max-height: 88dvh;
+    box-shadow: 0 30px 140px #000a;
+    scrollbar-width: thin;
+}
+dialog::backdrop {
+    background: #040405ab;
+    backdrop-filter: blur(5px);
+}
+.dialog-inner {
+    padding: 24px;
+}
+dialog header {
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+}
+dialog h2 {
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+dialog h3 {
+    gap: 10px;
+    margin: 28px 0 12px;
+    font-size: 18px;
+}
+dialog p {
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+dialog form label {
+    display: grid;
+    gap: 8px;
+    color: #cccbd2;
+    font-size: 14px;
+}
+dialog input:not(.range) {
+    border-radius: 8px;
+    padding: 11px;
+    background: var(--bg);
+    color: white;
+    font-size: 16px;
+}
+dialog .action {
+    margin-top: 18px;
+}
+.option,
+.queue-row {
+    width: 100%;
+    text-align: left;
+    border-radius: 7px;
+    padding: 11px 8px;
+    gap: 13px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.option:hover {
+    background: #ffffff0b;
+}
+.danger {
+    color: #ff8b75;
+    margin-top: 18px;
+}
+.queue {
+    width: min(92vw, 460px);
+}
+.queue-row .song-label {
+    flex: 1;
+}
+.queue-row > svg {
+    width: 17px;
+}
+.large-player .cover {
+    margin: auto;
+    width: min(100%, 40dvh);
+    border-radius: 12px;
+}
+.large-label {
+    justify-content: space-between;
+    margin: 21px 0;
+}
+.large-label strong {
+    font-size: 21px;
+}
+.large-player .tools {
+    margin-top: 15px;
+}
+.large-player .volume {
+    margin-right: auto;
+}
+.warning,
+.toast {
+    font-size: 14px;
+    background: #332523;
+    padding: 13px 20px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    gap: 15px;
+}
+.warning button {
+    gap: 6px;
+    color: var(--accent);
+}
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--player);
+    transform: translateX(-50%);
+    background: #f3f3f5;
+    color: #171719;
+    z-index: 12;
+    width: max-content;
+    max-width: 90vw;
+    font-weight: 650;
+    box-shadow: 0 8px 38px #0007;
+}
