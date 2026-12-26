@@ -16,13 +16,25 @@ export function IconButton({ label, children, active, className = '', ...props }
     );
 }
 
-export function Cover({ track, className = '', eager = false }) {
+export function Cover({ track, className = '', eager = false, priority = false }) {
     const [broken, setBroken] = useState('');
     const src = media(track?.cover_url);
+    const image = useRef(null);
+    useEffect(() => {
+        // Décoder aussi les images hors champ sans bloquer le geste ou la lecture.
+        if (eager) image.current?.decode?.().catch(() => {});
+    }, [eager, src]);
     return (
         <span className={'cover ' + className}>
             {src && broken !== src ? (
-                <img src={src} alt="" loading={eager ? 'eager' : 'lazy'} onError={() => setBroken(src)} />
+                <img
+                    ref={image}
+                    src={src}
+                    fetchPriority={priority ? 'high' : 'auto'}
+                    alt=""
+                    loading={eager ? 'eager' : 'lazy'}
+                    onError={() => setBroken(src)}
+                />
             ) : (
                 <Disc3 />
             )}
@@ -43,16 +55,18 @@ export function Like({ track, liked, toggleLike }) {
     );
 }
 
-export function Dialog({ title, close, children, className = '' }) {
+export function Dialog({ title, close, children, className = '', style, header }) {
     const ref = useRef(null);
     useEffect(() => {
         const dialog = ref.current;
         dialog.showModal();
+        if (dialog.classList.contains('large-player')) dialog.focus({ preventScroll: true });
         return () => dialog.close();
     }, []);
     return (
         <dialog
             ref={ref}
+            style={style}
             className={className}
             aria-label={title}
             onCancel={close}
@@ -61,12 +75,14 @@ export function Dialog({ title, close, children, className = '' }) {
             }}
         >
             <div className="dialog-inner">
-                <header>
-                    <h2>{title}</h2>
-                    <IconButton label="Fermer" onClick={close}>
-                        <X />
-                    </IconButton>
-                </header>
+                {header || (
+                    <header>
+                        <h2>{title}</h2>
+                        <IconButton label="Fermer" onClick={close}>
+                            <X />
+                        </IconButton>
+                    </header>
+                )}
                 {children}
             </div>
         </dialog>

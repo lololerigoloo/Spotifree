@@ -1,3 +1,4 @@
+const { coverColor } = require('./cover-color');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const StorageService = require('./storage.service');
@@ -79,9 +80,10 @@ class MediaService {
                     ? await this.audio.download(job, dir, temp, signal)
                     : await this.cover(job, temp, signal);
             }
+            const color = audio ? null : await coverColor(temp).catch(() => null);
             signal.throwIfAborted();
             await this.storage.publish(temp, path.join(this.root, relative), signal);
-            return { relative, source };
+            return audio ? { relative, source } : { relative, source, color };
         } finally {
             await fs.rm(dir, { recursive: true, force: true });
         }

@@ -1,10 +1,14 @@
-export const api = import.meta.env?.VITE_API_URL || 'http://127.0.0.1:5020';
+export const remote = globalThis.location?.port === '5080';
+export const api = remote
+    ? globalThis.location.origin
+    : import.meta.env?.VITE_API_URL ||
+      (globalThis.location?.hostname === 'localhost' ? 'http://localhost:5020' : 'http://127.0.0.1:5020');
 export const media = (path) => path && new URL(path, api).href;
 
 export class LibraryApi {
     constructor(base = api, request = globalThis.fetch.bind(globalThis)) {
         this.base = base;
-        this.request = request;
+        this.request = (url, options) => request(url, { ...options, credentials: 'include' });
     }
 
     async get(path, signal) {

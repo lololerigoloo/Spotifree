@@ -5,12 +5,14 @@
   "type": "commonjs",
   "main": "server.js",
   "engines": {
-    "node": ">=22.9.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
     "seed": "node --env-file-if-exists=.env db/seed.js",
+    "artists": "node --env-file-if-exists=.env db/migrate-artists.js",
+    "colors": "node --env-file-if-exists=.env db/cover-colors.js",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --detectOpenHandles --verbose",
     "coverage": "npm test -- --coverage",
     "lint": "eslint ./",

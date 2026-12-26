@@ -72,6 +72,7 @@ ALTER TABLE public.music
 
 ALTER TABLE public.album
     ADD COLUMN IF NOT EXISTS cover_path TEXT,
+    ADD COLUMN IF NOT EXISTS cover_color TEXT,
     ADD COLUMN IF NOT EXISTS cover_attempts INTEGER NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS cover_next_attempt TIMESTAMPTZ DEFAULT NOW(),
     ADD COLUMN IF NOT EXISTS cover_error TEXT;
@@ -81,4 +82,37 @@ CREATE INDEX IF NOT EXISTS music_queue_idx ON music (discovery, next_attempt)
 CREATE INDEX IF NOT EXISTS cover_queue_idx ON album (cover_next_attempt)
     WHERE cover_path IS NULL AND cover_image_url IS NOT NULL;
 
+-- Artistes et crédits
+CREATE TABLE IF NOT EXISTS public.artists (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    artist_key TEXT NOT NULL UNIQUE,
+    spotify_id TEXT,
+    genres TEXT[] NOT NULL DEFAULT '{}',
+    genres_updated_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS public.music_artists (
+    music_id INTEGER NOT NULL REFERENCES public.music(id) ON DELETE CASCADE,
+    artist_id INTEGER NOT NULL REFERENCES public.artists(id),
+    position INTEGER NOT NULL,
+    PRIMARY KEY (music_id, position)
+);
+CREATE INDEX IF NOT EXISTS music_artists_artist_idx ON public.music_artists(artist_id);
+ALTER TABLE public.artists ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.music_artists ENABLE ROW LEVEL SECURITY;
+
+-- Les anciens crédits ne contiennent que les noms séparés par une virgule.
+INSERT INTO public.artists(name,artist_key)
+SELECT min(trim(n)),lower(trim(n)) FROM public.music m
+CROSS JOIN LATERAL unnest(string_to_array(m.artist, ', ')) AS names(n)
+WHERE NOT EXISTS (SELECT 1 FROM public.music_artists ma WHERE ma.music_id=m.id)
+GROUP BY lower(trim(n)) ON CONFLICT DO NOTHING;
+
+INSERT INTO public.music_artists(music_id,artist_id,position)
+SELECT m.id,a.id,names.pos-1 FROM public.music m
+CROSS JOIN LATERAL unnest(string_to_array(m.artist, ', ')) WITH ORDINALITY AS names(n,pos)
+JOIN public.artists a ON a.artist_key=lower(trim(n))
+WHERE NOT EXISTS (SELECT 1 FROM public.music_artists ma WHERE ma.music_id=m.id)
+ON CONFLICT DO NOTHING;
+-- Fin des crédits
 COMMIT;

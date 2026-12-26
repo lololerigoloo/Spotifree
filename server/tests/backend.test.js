@@ -63,7 +63,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-    await db.exec('TRUNCATE listening_history, music, album RESTART IDENTITY');
+    await db.exec('TRUNCATE music_artists, artists, listening_history, music, album RESTART IDENTITY');
     jest.clearAllMocks();
 });
 afterAll(async () => {

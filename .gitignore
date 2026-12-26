@@ -1,54 +1,14 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-node_modules
-dist
-dist-ssr
-*.local
-**/.env
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Spotifree
-server/.venv/
-server/media/
-server/.env.*.tmp
-
-__pycache__/
-
-server/.discovery.json*
-
-# Identifiants et réglages locaux
+# Spotifree — configuration et données privées
 .env*
 !.env.example
 .envrc
+*.local
+.npmrc
+/server/.discovery.json*
 .aws/
+.ssh/
 .codex/
 .agents/
-.ssh/
-.npmrc
-*.pem
-*.key
-*.p12
-*.pfx
-*.jks
-*.ppk
-id_rsa*
-id_ed25519*
 credentials*.json
 service-account*.json
 cookies*.txt
@@ -56,7 +16,24 @@ cookies*.json
 *.token
 *.secret
 
-# Bibliothèque et sauvegardes locales
+# Clés et certificats privés
+.tls/
+*.key
+*.pem
+*.crt
+*.cer
+*.csr
+*.der
+*.p12
+*.pfx
+*.jks
+*.ppk
+id_rsa*
+id_ed25519*
+# Certificat public nécessaire à la connexion PostgreSQL
+!/server/db/prod-ca-2021.crt
+
+# Bibliothèque audio et pochettes téléchargées
 media/
 *.mp3
 *.flac
@@ -66,13 +43,51 @@ media/
 *.ogg
 *.webm
 *.part
+
+# Bases locales, journaux SQLite et sauvegardes
 *.sqlite*
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 *.dump
 *.sql.gz
 *.backup
 *.bak
-*.tmp
 backups/
+
+# Dépendances, compilation et tests
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.vite-temp/
 coverage/
+.nyc_output/
 .venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Journaux et fichiers temporaires
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.sw?
+*~
+
+# Éditeurs et système
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

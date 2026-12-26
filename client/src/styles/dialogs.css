@@ -120,3 +120,20 @@ dialog .action {
     font-weight: 650;
     box-shadow: 0 8px 38px #0007;
 }
+.lock-status {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--dim);
+    overflow-wrap: anywhere;
+}
+.lock-status summary {
+    cursor: pointer;
+    padding: 10px 0;
+}
+.lock-status strong {
+    color: var(--text);
+}
+.lock-status p {
+    font-size: 14px;
+    margin: 8px 0;
+}

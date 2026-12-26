@@ -1,0 +1,75 @@
+.sign-in {
+    height: 100dvh;
+    overflow: auto;
+    display: flex;
+    padding: 24px;
+    background: radial-gradient(ellipse at 50% -10%, #1c4435, transparent 60%), #101111;
+}
+.sign-in form,
+.sign-in > p {
+    width: min(100%, 360px);
+    margin: auto;
+}
+.wordmark {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 32px;
+}
+.sign-in h1 {
+    font-size: 34px;
+    letter-spacing: -1px;
+}
+.sign-in p {
+    color: #bbbfbd;
+    margin: 8px 0 26px;
+}
+.sign-in label {
+    display: block;
+    font-weight: 650;
+    font-size: 14px;
+    margin-top: 18px;
+}
+.sign-in input {
+    display: block;
+    background: #181b19;
+    border: 1px solid #616762;
+    width: 100%;
+    padding: 14px;
+    border-radius: 9px;
+    font-size: 16px;
+    color: white;
+    margin-top: 8px;
+}
+.sign-in input:focus {
+    outline: 2px solid var(--accent);
+}
+.sign-in [role='alert'] {
+    color: #ffac99;
+    margin-top: 12px;
+}
+.sign-in button {
+    margin-top: 12px;
+    width: 100%;
+    padding: 15px;
+    border-radius: 30px;
+    background: var(--accent);
+    color: #08140c;
+    font-weight: 800;
+}
+.sign-in button:disabled {
+    opacity: 0.65;
+}
+.sign-in .account-switch {
+    background: transparent;
+    border: 1px solid #707773;
+    color: white;
+}
+.sign-in small {
+    display: block;
+    color: #f4ce95;
+    margin-top: 16px;
+    line-height: 1.45;
+}

@@ -14,6 +14,7 @@ export function DiscoverySettings({ options, refresh }) {
         try {
             const response = await fetch(api + '/crawler/options', {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...prefs,

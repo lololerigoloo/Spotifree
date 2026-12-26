@@ -4,7 +4,7 @@ const { AUDIUS_ATTEMPT } = require('../services/download-policy');
 const FIELDS = `m.id, m.spotify_id, m.title, m.artist, m.album_id, m.duration, m.track_number,
     m.created_at, m.download_status, m.discovery, m.last_error, m.source_url,
     CASE WHEN m.download_status = 'failed' THEN m.next_attempt END AS next_attempt,
-    a.title AS album, a.artist AS album_artist, a.release_date, a.cover_image_url,
+    a.title AS album, a.artist AS album_artist, a.release_date, a.cover_image_url, a.cover_color,
     'https://open.spotify.com/track/' || m.spotify_id AS spotify_url,
     CASE WHEN a.cover_path IS NOT NULL THEN '/albums/' || a.id || '/cover'
          ELSE a.cover_image_url END AS cover_url,
@@ -51,6 +51,35 @@ class MusicRepository {
                 ON CONFLICT (spotify_id) DO NOTHING
             `,
                 [JSON.stringify(values), discovery]
+            );
+            const credits = [...tracks.values()].flatMap((t) =>
+                t.artists.map((a, position) => ({
+                    track: t.id,
+                    name: a.name,
+                    artist_key: a.name.normalize('NFC').trim().toLowerCase(),
+                    spotify_id: a.id,
+                    position,
+                }))
+            );
+            const source =
+                'jsonb_to_recordset($1) AS c(track text,name text,artist_key text,spotify_id text,position integer)';
+            const params = [JSON.stringify(credits)];
+            await db.query(
+                `INSERT INTO artists(name,artist_key,spotify_id)
+                SELECT DISTINCT ON (artist_key) name,artist_key,spotify_id FROM ${source}
+                ON CONFLICT(artist_key) DO UPDATE SET spotify_id=excluded.spotify_id
+                WHERE artists.spotify_id IS NULL AND excluded.spotify_id IS NOT NULL`,
+                params
+            );
+            await db.query(
+                `DELETE FROM music_artists ma USING music m WHERE ma.music_id=m.id AND m.spotify_id=ANY($1::text[])`,
+                [[...tracks.keys()]]
+            );
+            await db.query(
+                `INSERT INTO music_artists(music_id,artist_id,position)
+                SELECT m.id,a.id,c.position FROM ${source} JOIN artists a USING(artist_key)
+                JOIN music m ON m.spotify_id=c.track`,
+                params
             );
             let count = 0;
             if (plays.length) {

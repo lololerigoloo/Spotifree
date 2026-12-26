@@ -1,8 +1,9 @@
+import { remote } from '../../services/libraryApi';
 import { Download, Heart, History, Library, Music2, PanelLeftClose, Plus, Settings2 } from 'lucide-react';
 import { mainNav, libraryNav } from '../../config/navigation';
 import { Cover, IconButton } from '../shared/Controls';
 
-export function Sidebar({ navigation, catalog, playlists }) {
+export function Sidebar({ navigation, catalog, playlists, profile }) {
     const { drawer, setDrawer, open, page, key, visit, create } = navigation;
     const { tracks, recent, mixes, ids } = catalog;
     function links(items) {
@@ -39,7 +40,13 @@ export function Sidebar({ navigation, catalog, playlists }) {
                 <div className="side-content">
                     {drawer ? (
                         <nav>
-                            {links([...mainNav, ...libraryNav, ['recovery', 'Téléchargements', Download]])}
+                            {links([
+                                ...mainNav,
+                                ...libraryNav,
+                                ...(remote || !profile.account.owner
+                                    ? []
+                                    : [['recovery', 'Téléchargements', Download]]),
+                            ])}
                         </nav>
                     ) : (
                         <nav className="rail">

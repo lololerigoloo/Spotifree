@@ -70,10 +70,10 @@ class DownloadRepository {
         }
         await this.pool.query(
             `
-            UPDATE album SET cover_path = $2, folder_path = spotify_id,
+            UPDATE album SET cover_path = $2, cover_color = $3, folder_path = spotify_id,
                 cover_next_attempt = NULL, cover_error = NULL WHERE id = $1
         `,
-            [id, file.relative]
+            [id, file.relative, file.color ?? null]
         );
     }
 }

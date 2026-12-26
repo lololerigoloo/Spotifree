@@ -1,3 +1,5 @@
+import { remote } from '../../services/libraryApi';
+import { tabs } from '../../config/navigation';
 import { ChevronLeft, ChevronRight, Download, House, Menu, PanelRight, Search, X } from 'lucide-react';
 import { IconButton } from '../shared/Controls';
 import { Storage } from '../storage/Storage';
@@ -21,7 +23,14 @@ export function TopBar({ navigation, catalog, profile, showDetails }) {
     const { name, setDetails, details } = profile;
     const home = page === 'home';
     return (
-        <header className="topbar">
+        <header className={'topbar' + (page === 'search' ? ' searching' : '')}>
+            <div className="filters mobile-filters">
+                {tabs.map(([id, label]) => (
+                    <button key={id} aria-pressed={page === id} onClick={() => visit(id)}>
+                        {label}
+                    </button>
+                ))}
+            </div>
             <div className="top-left">
                 <IconButton className="hamburger" label="Menu" onClick={() => setDrawer(true)}>
                     <Menu />
@@ -69,16 +78,18 @@ export function TopBar({ navigation, catalog, profile, showDetails }) {
                 </label>
             </div>
             <div className="account">
-                <button
-                    className="storage-link"
-                    aria-label="Téléchargements et stockage"
-                    title="Téléchargements et stockage"
-                    aria-current={page === 'recovery' ? 'page' : undefined}
-                    onClick={() => visit('recovery')}
-                >
-                    <Storage storage={storage} compact />
-                    <Download />
-                </button>
+                {!remote && profile.account.owner && (
+                    <button
+                        className="storage-link"
+                        aria-label="Téléchargements et stockage"
+                        title="Téléchargements et stockage"
+                        aria-current={page === 'recovery' ? 'page' : undefined}
+                        onClick={() => visit('recovery')}
+                    >
+                        <Storage storage={storage} compact />
+                        <Download />
+                    </button>
+                )}
                 <IconButton
                     className="details-toggle"
                     label="Panneau de lecture"

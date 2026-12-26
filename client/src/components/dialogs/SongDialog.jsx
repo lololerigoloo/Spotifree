@@ -1,4 +1,15 @@
-import { Album, ArrowUpRight, Heart, ListMusic, ListPlus, Trash2, UsersRound } from 'lucide-react';
+import { LockScreenStatus } from '../player/LockScreenStatus';
+import {
+    Shuffle,
+    Repeat,
+    Album,
+    ArrowUpRight,
+    Heart,
+    ListMusic,
+    ListPlus,
+    Trash2,
+    UsersRound,
+} from 'lucide-react';
 import { Dialog } from '../shared/Controls';
 
 export function SongDialog({ profile, navigation, player }) {
@@ -7,6 +18,19 @@ export function SongDialog({ profile, navigation, player }) {
     const playlist = playlists.find((p) => p.id === key);
     return (
         <Dialog title={target.title} close={close}>
+            {target.id === player.track?.id && (
+                <>
+                    <button className="option" onClick={player.changeShuffle}>
+                        <Shuffle />
+                        Lecture aléatoire · {player.shuffle ? 'Activée' : 'Désactivée'}
+                    </button>
+                    <button className="option" onClick={player.changeRepeat}>
+                        <Repeat />
+                        Répétition · {['Désactivée', 'File', 'Titre'][player.repeat]}
+                    </button>
+                    <LockScreenStatus restartAudio={player.restartAudio} />
+                </>
+            )}
             {target.audio_url ? (
                 <button
                     className="option"

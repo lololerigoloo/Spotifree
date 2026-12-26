@@ -1,5 +1,6 @@
+import { usePlaying } from '../hooks/usePlaying';
 import { useRef } from 'react';
-import { ChevronLeft, ChevronRight, Heart, Play, Pause } from 'lucide-react';
+import { Disc3, Search, ChevronLeft, ChevronRight, Heart, Play, Pause } from 'lucide-react';
 import { Cover, IconButton } from '../components/shared/Controls';
 import { SongCard } from '../components/library/SongCard';
 import { MixCards } from '../components/library/MixCards';
@@ -36,9 +37,16 @@ function Shelf({ title, children, all }) {
     );
 }
 
-export function HomePage({ tracks, player, recent, visit, name, mixes, menu }) {
+function ShortcutIcon({ player, track }) {
+    const current = usePlaying(player, player.track?.id === track.id);
+    return (
+        <span className={'shortcut-play' + (current ? ' active' : '')}>{current ? <Pause /> : <Play />}</span>
+    );
+}
+
+export function HomePage({ openSearch, tracks, player, recent, visit, name, mixes, menu, open }) {
     const discoveries = varied(tracks.filter((t) => t.discovery));
-    const shortcuts = varied([...recent, ...tracks], 6);
+    const shortcuts = varied([...recent, ...tracks], 5);
     const play = (t, list) => player.playTrack(list, t);
     function row(title, list, route) {
         if (!list.length) return null;
@@ -61,12 +69,17 @@ export function HomePage({ tracks, player, recent, visit, name, mixes, menu }) {
                     </span>
                     <strong>Titres aimés</strong>
                 </button>
+                <button onClick={() => open('dj')} className="dj-shortcut">
+                    <span className="dj-art">
+                        <Disc3 />
+                    </span>
+                    <strong>{player.dj ? 'Mon DJ · ' + (player.dj.request || 'Pour moi') : 'Mon DJ'}</strong>
+                </button>
                 <button onClick={() => visit('mix')}>
                     <img src="/mix.webp" alt="" />
                     <strong>Mix du jour</strong>
                 </button>
                 {shortcuts.map((t) => {
-                    const current = player.track?.id === t.id && player.playing;
                     return (
                         <button
                             key={t.id}
@@ -75,13 +88,15 @@ export function HomePage({ tracks, player, recent, visit, name, mixes, menu }) {
                         >
                             <Cover track={t} eager />
                             <strong>{t.title}</strong>
-                            <span className={'shortcut-play' + (current ? ' active' : '')}>
-                                {current ? <Pause /> : <Play />}
-                            </span>
+                            <ShortcutIcon player={player} track={t} />
                         </button>
                     );
                 })}
             </div>
+            <button className="home-search" onClick={openSearch}>
+                <Search />
+                Que souhaites-tu écouter ?
+            </button>
             <Shelf title={'Faits pour ' + name} all={() => visit('mixes')}>
                 <MixCards {...{ mixes, visit, player }} />
             </Shelf>

@@ -1,0 +1,185 @@
+.mobile-nav {
+    display: none;
+}
+.pair-info {
+    padding: 15px 18px;
+    border-radius: 14px;
+    background: #ffffff0c;
+    margin: 12px 0;
+}
+.pair-info p {
+    margin: 6px 0;
+}
+.pair-info strong {
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--accent);
+}
+@media (max-width: 760px) {
+    .app,
+    .app.with-details {
+        --nav: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        grid-template-rows: var(--top) minmax(0, 1fr) var(--player) var(--nav);
+    }
+    aside.open {
+        top: calc(var(--top) + env(safe-area-inset-top, 0px));
+        bottom: calc(var(--player) + var(--nav));
+    }
+    .mobile-nav {
+        display: grid;
+        grid-row: 4;
+        grid-column: 1;
+        grid-template-columns: repeat(4, 1fr);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: #080809;
+    }
+    .mobile-nav button {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #acabb5;
+    }
+    .mobile-nav button[aria-current] {
+        color: var(--accent);
+    }
+    .mobile-nav svg {
+        width: 22px;
+        height: 22px;
+    }
+    .find > .icon,
+    .account .storage-link {
+        display: none;
+    }
+    .search input,
+    .dialog-inner input:not([type='range']) {
+        font-size: 16px;
+    }
+    .player {
+        margin: 4px 8px;
+        background: #242428;
+        border-radius: 12px;
+        padding: 0 9px;
+    }
+    .player .timeline {
+        inset: auto 10px -8px;
+        width: auto;
+    }
+    .toast {
+        bottom: calc(var(--nav) + var(--player) + 12px);
+    }
+    .large-player .buttons {
+        justify-content: space-evenly;
+    }
+    .large-player .buttons button {
+        min-width: 42px;
+        min-height: 46px;
+    }
+    .filters {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+    }
+    .filters button {
+        flex-shrink: 0;
+    }
+}
+@media (display-mode: standalone) {
+    .sign-in {
+        padding-top: calc(24px + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .app {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+}
+@media (pointer: coarse) {
+    .buttons button,
+    .card-main,
+    .now-song,
+    .queue-row {
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .buttons .primary-play,
+    .buttons .primary-play:hover {
+        width: 44px;
+        height: 44px;
+        transition: none;
+        transform: none;
+    }
+    .buttons .primary-play:active {
+        transform: scale(0.94);
+    }
+    .buttons .primary-play svg {
+        pointer-events: none;
+    }
+}
+
+/* Élargir le bouton existant aux espaces libres sans recouvrir les commandes. */
+.player {
+    position: relative;
+    isolation: isolate;
+}
+.player .now-song {
+    min-width: 0;
+}
+.player .now-song::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.player .icon,
+.player .range,
+.player .timeline {
+    position: relative;
+    z-index: 1;
+}
+@media (max-width: 760px) {
+    .player .timeline {
+        position: absolute;
+    }
+    .large-player .dialog-inner::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        background: #67676c;
+        border-radius: 4px;
+        margin: -6px auto 6px;
+    }
+}
+.player .now-song,
+.artwork-gestures {
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.artwork-gestures .cover img,
+.now-song .cover img {
+    pointer-events: none;
+}
+.large-player {
+    overscroll-behavior: contain;
+    overflow-x: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .player .now-song,
+    .large-player,
+    .artwork-gestures .cover {
+        transition: translate 0.18s ease-out;
+    }
+    .dragging,
+    .player .now-song.dragging,
+    .artwork-gestures .cover.dragging {
+        transition: none;
+    }
+}

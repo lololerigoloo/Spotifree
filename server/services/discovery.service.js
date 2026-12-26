@@ -137,6 +137,7 @@ class DiscoveryService {
         if (seed && spotify.artistGenres && options.similar && !options.genres.length) {
             const genres = await spotify.artistGenres(seed.id).catch(() => []);
             this.genres.set(seed.id, genres);
+            if (genres.length) await music.genres?.record(seed.name, genres);
         }
         const preferred = options.genres.length
             ? options.genres
@@ -151,10 +152,11 @@ class DiscoveryService {
             const artist = weighted(candidates.length ? candidates : seeds);
             const genre = surprise ? pick(other) : similar ? pick(preferred) : null;
             const offset = Math.floor(Math.random() * PAGES) * PAGE_SIZE;
-            let matches;
-            if ((genre || !artist) && spotify.searchGenre)
-                matches = await spotify.searchGenre(genre || pick(other), offset);
-            else if (artist) {
+            let matches, searchedGenre;
+            if ((genre || !artist) && spotify.searchGenre) {
+                searchedGenre = genre || pick(other);
+                matches = await spotify.searchGenre(searchedGenre, offset);
+            } else if (artist) {
                 used.add(artist.name);
                 matches = await spotify.searchArtist(artist, i === 0 ? 0 : offset);
             } else break;
@@ -163,6 +165,7 @@ class DiscoveryService {
                 if (!track?.id || known.has(track.id) || found.has(track.id) || !track.artists?.length)
                     continue;
                 if ((genre || !artist) && familiar.has(key(track.artists[0].name))) continue;
+                if (searchedGenre) await music.genres?.record(track.artists[0].name, [searchedGenre]);
                 found.set(track.id, { track });
                 if (++added >= MAX_PER_SEARCH || found.size >= remaining) break;
             }

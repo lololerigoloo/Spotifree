@@ -1,8 +1,9 @@
+import { usePlaying } from '../../hooks/usePlaying';
 import { Ellipsis, Pause, Play } from 'lucide-react';
 import { Cover, IconButton } from '../shared/Controls';
 
 export function SongCard({ track, play, player, menu, eager }) {
-    const playing = player.track?.id === track.id && player.playing;
+    const playing = usePlaying(player, player.track?.id === track.id);
     return (
         <div className="song-card">
             <button

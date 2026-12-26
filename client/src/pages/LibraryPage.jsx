@@ -1,3 +1,4 @@
+import { remote } from '../services/libraryApi';
 import { Ellipsis, Plus, RefreshCw } from 'lucide-react';
 import { labels, tabs } from '../config/navigation';
 import { getPageTracks } from '../utils/collections';
@@ -39,7 +40,7 @@ export function LibraryPage({ navigation, catalog, profile, player, notify }) {
             playlist: playlist?.name,
             daily: 'Mix du jour ' + String(Number(key) + 1).padStart(2, '0'),
             crawler: 'Crawler Spotify',
-            search: 'Résultats de recherche',
+            search: query.trim() ? 'Résultats de recherche' : 'Recherche',
         }[page] || labels[page];
     const groups = page === 'albums' ? albumGroups : page === 'artists' ? artistGroups : null;
     const home = page === 'home';
@@ -59,7 +60,13 @@ export function LibraryPage({ navigation, catalog, profile, player, notify }) {
                 </div>
             );
         if (page === 'crawler') return <CrawlerPage {...{ catalog, visit }} />;
-        if (home) return <HomePage {...{ tracks, recent, mixes, visit, player, name, menu }} />;
+        if (home)
+            return (
+                <HomePage
+                    openSearch={navigation.openSearch}
+                    {...{ tracks, recent, mixes, visit, player, name, menu, open }}
+                />
+            );
         if (page === 'mixes')
             return (
                 <div className="cards">
@@ -95,7 +102,7 @@ export function LibraryPage({ navigation, catalog, profile, player, notify }) {
                         </button>
                     </div>
                 )}
-                {storage?.paused && page !== 'recovery' && (
+                {!remote && profile.account.owner && storage?.paused && page !== 'recovery' && (
                     <div className="warning" role="status">
                         Téléchargements en pause.
                         <button onClick={() => visit('recovery')}>Voir le stockage</button>

@@ -1,0 +1,116 @@
+.dj-art {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 100%;
+    aspect-ratio: 1;
+    color: #82ffdf;
+    background:
+        radial-gradient(circle at 85% 110%, #008484, transparent 58%),
+        linear-gradient(135deg, #6439ff, #1240cd 64%);
+}
+.dj-art svg {
+    width: 66%;
+    height: 66%;
+    stroke-width: 2.3;
+    transform: rotate(-24deg);
+}
+.dj-dialog {
+    width: min(94vw, 460px);
+    background: radial-gradient(ellipse at top left, #333681, transparent 48%), #19191f;
+    overscroll-behavior: contain;
+}
+.dj-dialog header,
+.dj-preview,
+.dj-track,
+.dj-dialog .action {
+    display: flex;
+    align-items: center;
+}
+.dj-dialog header .dj-art {
+    height: 54px;
+    border-radius: 12px;
+}
+.dj-dialog header div {
+    flex: 1;
+    font-size: 13px;
+    color: #d1cff2;
+}
+.dj-dialog h2 {
+    color: white;
+    font-size: 26px;
+}
+.dj-dialog form label {
+    color: white;
+    font-weight: 650;
+}
+.dj-dialog input[type='search'] {
+    width: 100%;
+    background: #10101ac9;
+    border: 1px solid #ffffff38;
+    padding: 13px;
+    font-weight: 400;
+}
+.dj-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 14px 0;
+}
+.dj-suggestions button {
+    padding: 8px 13px;
+    background: #ffffff12;
+    border-radius: 24px;
+    font-size: 13px;
+    border: 1px solid #ffffff17;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.dj-suggestions button:hover {
+    background: #ffffff25;
+}
+.dj-suggestions [aria-pressed='true'] {
+    background: #89ffdc;
+    color: #10101a;
+    font-weight: 700;
+}
+.dj-preview {
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #ffffff1c;
+    margin-bottom: 6px;
+}
+.dj-track {
+    margin: 9px 0;
+    gap: 12px;
+    font-size: 14px;
+}
+.dj-track .cover {
+    width: 42px;
+    flex: none;
+}
+.dj-track .song-label {
+    min-width: 0;
+}
+.dj-dialog small,
+.dj-dialog p {
+    display: block;
+    font-size: 13px;
+    color: #c4c3cc;
+    margin-top: 14px;
+}
+.dj-dialog .action {
+    width: 100%;
+    min-height: 48px;
+}
+.large-player header h2 button {
+    width: auto;
+    text-decoration: none;
+    max-width: 100%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    vertical-align: middle;
+}

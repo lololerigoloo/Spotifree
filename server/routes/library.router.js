@@ -7,6 +7,10 @@ const MAX_ID = 2147483647;
 
 module.exports = function libraryRouter(music, media, downloads) {
     const router = express.Router();
+    if (music?.genres)
+        router.get('/dj/genres', async (req, res) => {
+            res.set('Cache-Control', 'private, no-store').json(await music.genres.snapshot(music));
+        });
     const list = (history) => async (req, res) => {
         const limit = Number(req.query.limit ?? DEFAULT_PAGE);
         const offset = Number(req.query.offset ?? 0);

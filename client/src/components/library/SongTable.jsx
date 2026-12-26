@@ -1,8 +1,10 @@
+import { usePlaying } from '../../hooks/usePlaying';
 import { AudioLines, Clock3, Ellipsis, Pause, Play } from 'lucide-react';
 import { Cover, IconButton, Like } from '../shared/Controls';
 import { time } from '../../utils/music';
 
 export function SongTable({ rows, offset, page, player, likes, play, menu, visit }) {
+    const isPlaying = usePlaying(player);
     return (
         <div className="table">
             <div className="track-row labels">
@@ -16,7 +18,7 @@ export function SongTable({ rows, offset, page, player, likes, play, menu, visit
             </div>
             {rows.map((track, i) => {
                 const selected = track.id === player.track?.id;
-                const active = selected && player.playing;
+                const active = selected && isPlaying;
                 return (
                     <div
                         className={'track-row song' + (selected ? ' selected' : '')}

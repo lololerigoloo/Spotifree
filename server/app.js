@@ -8,12 +8,11 @@ const spotifyLogin = require('./routes/spotify.router');
 const CrawlerRouter = require('./routes/crawler.router');
 const libraryRouter = require('./routes/library.router');
 
-function createApp({ port, loginReady, crawler, music, media, downloads, discord }) {
+function createApp({ port, loginReady, crawler, music, media, downloads, discord, mobile, accounts }) {
     const app = express();
     const allowed = new Set(
         [
-            'http://localhost:3000',
-            'http://127.0.0.1:3000',
+            'http://localhost:' + port,
             'http://localhost:5173',
             'http://127.0.0.1:5173',
             process.env.CLIENT_ORIGIN,
@@ -25,7 +24,24 @@ function createApp({ port, loginReady, crawler, music, media, downloads, discord
             return res.sendStatus(HTTP_STATUS.FORBIDDEN);
         next();
     });
-    app.use(cors({ origin: true }));
+    app.use(cors({ origin: true, credentials: true, exposedHeaders: ['Retry-After'] }));
+    if (accounts) {
+        const protectedApi = express.Router();
+        accounts.mount(protectedApi);
+        protectedApi.use((req, res, next) =>
+            req.account === accounts.owner || ['GET', 'HEAD'].includes(req.method)
+                ? next()
+                : res.sendStatus(HTTP_STATUS.FORBIDDEN)
+        );
+        app.use((req, res, next) =>
+            ['/health', '/login', '/spotify'].includes(req.path) ? next() : protectedApi(req, res, next)
+        );
+    }
+    app.get('/mobile', (req, res) => {
+        if (!['127.0.0.1:' + port, 'localhost:' + port].includes(req.get('host')))
+            return res.sendStatus(HTTP_STATUS.FORBIDDEN);
+        res.set('Cache-Control', 'no-store').json(mobile?.info() || {});
+    });
 
     app.use(express.urlencoded({ extended: true }));
     app.use(express.json({ limit: '2mb' }));

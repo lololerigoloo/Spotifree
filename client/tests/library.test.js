@@ -22,10 +22,11 @@ test('la bibliothèque charge les écoutes par pages et conserve la jauge du ser
 
 test('la relance et l’import utilisent les bonnes routes et seul l’import transmet le fichier', async () => {
     const api = new LibraryApi('/api', (path, options) => ({ path, ...options }));
-    assert.deepEqual(api.recover(8), { path: '/api/tracks/8/retry', method: 'POST' });
+    assert.deepEqual(api.recover(8), { path: '/api/tracks/8/retry', credentials: 'include', method: 'POST' });
     const file = new Blob(['audio']);
     assert.deepEqual(api.recover(8, file), {
         path: '/api/tracks/8/import',
+        credentials: 'include',
         method: 'POST',
         body: file,
         headers: { 'Content-Type': 'audio/mpeg' },

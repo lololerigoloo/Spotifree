@@ -1,17 +1,52 @@
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Download, Radio, RefreshCw, Sparkles } from 'lucide-react';
 import { Dialog } from '../shared/Controls';
 import { Storage } from '../storage/Storage';
-import { api } from '../../services/libraryApi';
+import { api, remote } from '../../services/libraryApi';
 
+function MobileAccess() {
+    const [info, setInfo] = useState(null);
+    useEffect(() => {
+        fetch(api + '/mobile', { cache: 'no-store', credentials: 'include' })
+            .then((r) => r.json())
+            .then(setInfo)
+            .catch(() => setInfo({}));
+    }, []);
+    if (!info) return null;
+    return (
+        <section className="pair-info">
+            <b>Accès mobile</b>
+            {info.url ? (
+                <>
+                    <p>
+                        Sur le même Wi-Fi, ouvre <a href={info.url}>{info.url}</a> et connecte-toi avec le
+                        même compte.
+                    </p>
+                </>
+            ) : (
+                <p>Accès désactivé ou réseau privé indisponible.</p>
+            )}
+        </section>
+    );
+}
 export function SettingsDialog({ catalog, profile, navigation }) {
     const { status, storage, statusText, tracks, total, missing, refresh } = catalog;
     const { name, setName } = profile;
     const { visit, open, close } = navigation;
     return (
         <Dialog title="Paramètres" close={close}>
-            <button className="option" onClick={() => visit('crawler')}>
-                <Radio />
-                Contrôler le crawler
+            {!remote && profile.account.owner && (
+                <>
+                    <MobileAccess />
+                    <button className="option" onClick={() => visit('crawler')}>
+                        <Radio />
+                        Contrôler le crawler
+                    </button>
+                </>
+            )}
+            <p>Compte · {profile.account.username}</p>
+            <button className="option" onClick={profile.logout}>
+                Se déconnecter
             </button>
             <Storage storage={storage} />
             <form
@@ -44,13 +79,15 @@ export function SettingsDialog({ catalog, profile, navigation }) {
                         : 'En attente de synchronisation')}
             </p>
             <p>
-                {tracks.length} titres disponibles sur {total}. Les favoris et les playlists sont enregistrés
-                dans ce navigateur.
+                {tracks.length} titres disponibles sur {total}. Les favoris sont synchronisés avec ton compte.
+                Les playlists restent dans ce navigateur.
             </p>
-            <button className="option" onClick={() => visit('recovery')}>
-                <Download />
-                Téléchargements ({missing.length})
-            </button>
+            {!remote && profile.account.owner && (
+                <button className="option" onClick={() => visit('recovery')}>
+                    <Download />
+                    Téléchargements ({missing.length})
+                </button>
+            )}
             <button
                 className="option"
                 onClick={() => {
@@ -65,10 +102,12 @@ export function SettingsDialog({ catalog, profile, navigation }) {
                 <Sparkles />
                 Comment sont choisis les titres ?
             </button>
-            <a className="option" href={api + '/login'} target="_blank" rel="noreferrer">
-                <ArrowUpRight />
-                Connecter Spotify
-            </a>
+            {!remote && profile.account.owner && (
+                <a className="option" href={api + '/login'} target="_blank" rel="noreferrer">
+                    <ArrowUpRight />
+                    Connecter Spotify
+                </a>
+            )}
         </Dialog>
     );
 }

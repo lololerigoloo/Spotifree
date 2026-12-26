@@ -1,3 +1,8 @@
+import { prepareInstalledAudio, isAppleMobile } from '../services/installedAudio';
+import { createPlayback } from '../services/playback';
+import { showTrack, connectControls } from '../services/lockScreen';
+import { djLibrary, djOrder } from '../utils/dj';
+import { AudioCache, neighbors } from '../services/audioCache';
 import { useEffect, useRef, useState } from 'react';
 import { media } from '../services/libraryApi';
 import { useSaved } from './useSaved';
@@ -11,11 +16,13 @@ function shuffled(list) {
     return result;
 }
 
-export default function usePlayer(initial, onListen, notify, onSkip) {
+export default function usePlayer(initial, onListen, notify, onSkip, signals) {
+    const [cache] = useState(() => new AudioCache());
     const audio = useRef(null);
     const [queue, setQueue] = useState([]);
+    const [dj, setDj] = useState(null);
     const [index, setIndex] = useState(0);
-    const [playing, setPlaying] = useState(false);
+    const [playback] = useState(createPlayback);
     const [repeat, setRepeat] = useState(0);
     const [shuffle, setShuffle] = useState(false);
     const [volume, setVolume] = useSaved('volume', 0.75);
@@ -26,10 +33,38 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
     const current = queue[index] || initial[0];
     const list = queue.length ? queue : initial;
 
+    useEffect(() => {
+        const element = audio.current;
+        const prepare = () => void cache.prepare(neighbors(queue, index, repeat).map(media));
+        if (!element.paused && element.readyState >= 3) prepare();
+        else element.addEventListener('playing', prepare, { once: true });
+        return () => element.removeEventListener('playing', prepare);
+    }, [cache, queue, index, repeat]);
+    useEffect(() => () => cache.dispose(), [cache]);
+    useEffect(() => {
+        const handoff = () => {
+            if (document.hidden && isAppleMobile()) playback.cancel();
+            if (audio.current) playback.sync(audio.current);
+        };
+        document.addEventListener('visibilitychange', handoff);
+        return () => {
+            document.removeEventListener('visibilitychange', handoff);
+            playback.cancel();
+        };
+    }, [playback]);
     function resume() {
-        audio.current.play().catch((error) => {
-            if (error.name !== 'AbortError') notify('Lecture impossible. Vérifie le fichier et le serveur.');
-        });
+        prepareInstalledAudio();
+        playback.resume(audio.current, () => notify('Lecture impossible. Vérifie le fichier et le serveur.'));
+    }
+
+    function restartAudio() {
+        const element = audio.current;
+        if (!element.src) return toggle();
+        const position = element.currentTime;
+        playback.cancel();
+        element.load();
+        element.currentTime = position;
+        resume();
     }
 
     function select(order, position, ended = false) {
@@ -48,7 +83,7 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
         setLoaded(0);
         counted.current = false;
         const element = audio.current;
-        element.src = media(order[position].audio_url);
+        element.src = cache.source(media(order[position].audio_url));
         element.volume = volume;
         element.muted = muted;
         resume();
@@ -59,6 +94,7 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
         if (!available.length || (first && !first.audio_url)) {
             return notify('Aucun fichier audio disponible pour cette sélection.');
         }
+        setDj(null);
         original.current = available;
         setShuffle(random);
         const position = Math.max(0, available.indexOf(first));
@@ -67,11 +103,20 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
         select([first, ...shuffled(available.filter((_, i) => i !== position))], 0);
     }
 
+    function startDj(tracks, request) {
+        if (!tracks.length) return;
+        setDj({ request, tracks });
+        setRepeat(0);
+        setShuffle(false);
+        original.current = tracks;
+        select(tracks, 0);
+    }
+
     function toggle() {
         if (!current) return;
         if (!audio.current.src) return start(list, current);
         if (audio.current.paused) resume();
-        else audio.current.pause();
+        else playback.pause(audio.current);
     }
 
     function next(ended = false) {
@@ -81,20 +126,37 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
             audio.current.currentTime = 0;
             return resume();
         }
+        if (dj && !repeat && index === list.length - 1 && dj.tracks.length > 1) {
+            // Le carrousel et le cache ont déjà préparé le premier titre de la file.
+            const first = list[0];
+            const rows = djLibrary(
+                dj.tracks.filter((t) => t.id !== first.id),
+                {},
+                signals
+            );
+            const order = [first, ...djOrder(rows, current.id)];
+            original.current = order;
+            return select(order, 0, ended);
+        }
         if (ended && !repeat && index === list.length - 1) {
             audio.current.currentTime = 0;
-            return setPlaying(false);
+            return playback.sync(audio.current);
         }
         select(list, (index + 1) % list.length, ended);
+    }
+
+    function previousTrack() {
+        if (list.length) select(list, (index + list.length - 1) % list.length);
     }
 
     function previous() {
         if (!list.length) return;
         if (audio.current.currentTime > 3) audio.current.currentTime = 0;
-        else select(list, (index + list.length - 1) % list.length);
+        else previousTrack();
     }
 
     function changeShuffle() {
+        setDj(null);
         if (!current) return;
         if (!shuffle) {
             original.current = list;
@@ -147,32 +209,84 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
         return () => window.removeEventListener('keydown', key);
     });
 
+    const activeTrack = queue[index];
     useEffect(() => {
-        if (!current || !navigator.mediaSession || !queue.length) return;
-        navigator.mediaSession.metadata = new MediaMetadata({
-            title: current.title,
-            artist: current.artist,
-            album: current.album,
-            artwork: current.cover_url ? [{ src: media(current.cover_url) }] : [],
+        if (!activeTrack) return;
+        const oldTitle = document.title;
+        const element = audio.current;
+        const label = [activeTrack.title, activeTrack.artist].filter(Boolean).join(' — ');
+        document.title = label + ' · Spotifree';
+        element.title = label;
+        const clear =
+            navigator.mediaSession && typeof MediaMetadata !== 'undefined'
+                ? showTrack(
+                      navigator.mediaSession,
+                      activeTrack,
+                      media(activeTrack.cover_url),
+                      undefined,
+                      element
+                  )
+                : null;
+        return () => {
+            clear?.();
+            document.title = oldTitle;
+            element.removeAttribute('title');
+        };
+    }, [activeTrack]);
+
+    useEffect(() => {
+        if (!activeTrack || !navigator.mediaSession?.setActionHandler) return;
+        const element = audio.current;
+        return connectControls(navigator.mediaSession, element, {
+            play: resume,
+            pause: () => playback.pause(element),
+            nexttrack: () => next(),
+            previoustrack: previousTrack,
+            seekto: ({ seekTime }) => {
+                if (Number.isFinite(seekTime) && Number.isFinite(element.duration))
+                    seek(Math.max(0, Math.min(seekTime, element.duration)));
+            },
         });
-        navigator.mediaSession.setActionHandler('nexttrack', () => next());
-        navigator.mediaSession.setActionHandler('previoustrack', previous);
-    }, [current, queue, repeat, index]);
+    }, [activeTrack, queue, repeat, index, volume, muted, dj, signals]);
 
     return {
         audio,
         list,
         track: current,
         index,
-        playing,
+        playback,
         shuffle,
         repeat,
         volume: muted ? 0 : volume,
         duration: loaded || (current?.duration || 0) / 1000,
         start,
+        dj,
+        startDj,
+        original,
+        restore(saved) {
+            const element = audio.current;
+            if (!saved || !element.paused) return;
+            const track = saved.queue[saved.index];
+            if (!element.src || current?.id !== track.id) {
+                counted.current = false;
+                setLoaded(0);
+                element.src = cache.source(media(track.audio_url));
+                element.volume = volume;
+                element.muted = muted;
+            }
+            element.currentTime = saved.position;
+            setQueue(saved.queue);
+            setIndex(saved.index);
+            original.current = saved.original.length ? saved.original : saved.queue;
+            setDj(saved.dj === null ? null : { request: saved.dj, tracks: saved.queue });
+            setShuffle(saved.shuffle);
+            setRepeat(saved.repeat);
+        },
         toggle,
+        restartAudio,
         next,
         previous,
+        previousTrack,
         select,
         enqueue,
         seek,
@@ -190,15 +304,17 @@ export default function usePlayer(initial, onListen, notify, onSkip) {
         },
         events: {
             onLoadedMetadata: (e) => setLoaded(e.currentTarget.duration),
-            onPlay: () => setPlaying(true),
-            onPlaying: () => {
+            onPlay: (e) => playback.sync(e.currentTarget),
+            onPlaying: (e) => {
+                playback.sync(e.currentTarget);
+                if (e.currentTarget.paused) return;
                 if (!counted.current) onListen(current);
                 counted.current = true;
             },
-            onPause: () => setPlaying(false),
+            onPause: (e) => playback.sync(e.currentTarget),
             onEnded: () => next(true),
             onError: () => {
-                setPlaying(false);
+                playback.sync(audio.current);
                 notify('Ce fichier est indisponible. Essaie un autre titre.');
             },
         },

@@ -1,4 +1,8 @@
 /* eslint-disable no-console */
+const Accounts = require('./services/accounts');
+const migrateArtists = require('./db/migrate-artists');
+const GenreIndex = require('./services/genre-index');
+const MobileServer = require('./mobile');
 const createApp = require('./app');
 const pool = require('./db/postgres');
 const { HTTP_STATUS } = require('./utils/http');
@@ -20,7 +24,17 @@ class Server {
         const music = new MusicService(pool, this.media, this.discord);
         const downloads = new DownloadService(pool, this.media, this.discord);
         this.crawler = new CrawlerService(new SpotifyService(), music, downloads);
+        this.accounts = new Accounts(process.env, pool);
+        this.genres = music.genres = new GenreIndex(pool, undefined, undefined, this.crawler.spotifyService);
+        this.mobile = new MobileServer({
+            accounts: this.accounts,
+            music,
+            media: this.media,
+            crawler: this.crawler,
+        });
         this.app = createApp({
+            accounts: this.accounts,
+            mobile: this.mobile,
             port: PORT,
             loginReady: () => this.loginServer?.listening,
             music,
@@ -31,7 +45,16 @@ class Server {
         });
     }
 
-    launch() {
+    async launch() {
+        await this.accounts.initialize();
+        const file = require('node:path').join(__dirname, 'accounts.sqlite');
+        const db = new (require('node:sqlite').DatabaseSync)(file);
+        if (db.prepare("SELECT name FROM sqlite_master WHERE name='artist_genres'").get()) {
+            await migrateArtists(pool);
+            if (!db.prepare("SELECT name FROM sqlite_master WHERE name='artist_genres_backup'").get())
+                db.exec('ALTER TABLE artist_genres RENAME TO artist_genres_backup');
+        }
+        db.close();
         this.server = this.app.listen(PORT, '127.0.0.1', (error) => {
             // Express 5 transmet aussi les échecs d’écoute au callback.
             if (error) {
@@ -46,6 +69,7 @@ class Server {
             console.log(`Serveur sur http://127.0.0.1:${PORT}`);
             console.log(`Swagger sur http://127.0.0.1:${PORT}/api`);
 
+            this.mobile.start();
             if (PORT !== spotifyLogin.PORT) this.loginServer = spotifyLogin.listenForLogin();
             this.media.storage.inspect().catch((error) => console.error('Stockage', error.message));
 
@@ -65,6 +89,8 @@ class Server {
         if (this.loginServer?.listening) {
             await new Promise((resolve) => this.loginServer.close(resolve));
         }
+        require('./services/handoff').close();
+        this.mobile.stop();
         await this.crawler.stop();
 
         if (this.server) {
@@ -77,6 +103,8 @@ class Server {
         }
 
         await this.discord.stop();
+        await this.genres.stop();
+
         await pool.end();
 
         console.log('Serveur arrêté');
@@ -87,7 +115,11 @@ const server = new Server();
 
 // Démarrage uniquement si le fichier est exécuté directement
 if (require.main === module) {
-    server.launch();
+    server.launch().catch(async (error) => {
+        console.error('Démarrage impossible :', error.message);
+        process.exitCode = 1;
+        await server.shutdown();
+    });
 
     const shutdown = () => {
         server.shutdown().catch((err) => {

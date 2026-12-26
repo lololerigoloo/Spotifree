@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 
 export function useNavigation() {
@@ -24,6 +25,10 @@ export function useNavigation() {
                 stack: [...stack.slice(0, index + 1), [to, item]],
                 index: index + 1,
             }));
+    }
+    function openSearch() {
+        if (page !== 'search') flushSync(() => visit('search'));
+        search.current?.focus();
     }
     function jump(delta) {
         reset();
@@ -66,6 +71,7 @@ export function useNavigation() {
         drawer,
         setDrawer,
         search,
+        openSearch,
         main,
         page,
         key,

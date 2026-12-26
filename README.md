@@ -1,9 +1,181 @@
 # Spotifree
 
-Lecteur React avec un backend Express et PostgreSQL pour un compte Spotify. Le serveur écoute sur
-`http://127.0.0.1:5020` et lance une synchronisation au démarrage, puis toutes les cinq minutes.
-Les MP3 et les pochettes restent sur le disque de cette machine. Sauvegarder à la fois la base
-et le dossier des médias pour pouvoir restaurer la bibliothèque.
+Écoute la musique stockée sur ton ordinateur depuis ton PC ou ton téléphone. Crée tes playlists, demande un mix à ton DJ et reprends le même morceau sur un autre appareil.
+
+**Déjà installé ?** Ouvre [Spotifree sur le PC](http://127.0.0.1:5173/). Pour une première installation, commence par [installer Spotifree](#installer-spotifree).
+
+[Lecture](#écouter-et-organiser-ta-musique) · [Mon DJ](#mon-dj) · [Téléphone](#écouter-sur-ton-téléphone) · [Dépannage](#dépannage)
+
+## Démarrer Spotifree
+
+Depuis la racine du projet, ouvre deux terminaux et laisse-les ouverts pendant l’écoute.
+
+| Terminal | Commande | Rôle |
+| --- | --- | --- |
+| 1 | `npm --prefix server start` | Démarre la bibliothèque, le serveur et l’accès mobile |
+| 2 | `npm --prefix client start` | Démarre l’interface du PC |
+
+Quand le serveur est prêt, ouvre **[http://127.0.0.1:5173](http://127.0.0.1:5173/)**. Pour arrêter Spotifree, fais `Ctrl+C` dans chaque terminal. Arrêter le serveur coupe aussi l’accès du téléphone.
+
+## Se connecter
+
+1. Choisis **Créer un compte**.
+2. Entre ton courriel et un mot de passe unique de 12 à 256 caractères. Confirme-le et appuie sur **Créer mon compte**.
+3. La première connexion est automatique. Sur tes autres appareils, choisis **Se connecter** avec les mêmes identifiants.
+
+Si tu as déjà un identifiant configuré dans `server/.env`, utilise-le dans **Courriel ou ancien identifiant**. Créer un autre compte ouvre un profil distinct. Pour changer de compte, ouvre ton profil puis **Paramètres → Se déconnecter**.
+
+Ta session dure 30 jours, même après un redémarrage du serveur. Ton **compte Spotifree** conserve tes préférences. Le **compte Spotify** connecté au serveur alimente la bibliothèque commune.
+
+> **Réseau privé uniquement.** En HTTP, les mots de passe et les cookies de session circulent en clair. Utilise un mot de passe différent de celui de Spotify et n’expose pas le serveur à Internet. Toute personne ayant accès à la page d’inscription peut créer un compte et consulter la bibliothèque commune.
+
+## Écouter et organiser ta musique
+
+Depuis **Accueil**, sélectionne un titre ou un **Mix du jour** pour lancer la lecture. Pour retrouver un album ou un artiste précis, utilise la recherche. Seuls les titres dont le fichier audio est disponible apparaissent dans les résultats.
+
+| Tu veux… | Action |
+| --- | --- |
+| Garder un morceau | Utilise le bouton de favori du lecteur. Retrouve le morceau dans **Titres aimés**. |
+| Choisir le prochain morceau | Ouvre **⋯ → Écouter ensuite** sur le titre. |
+| Voir la suite du mix | Ouvre **File d’attente** dans le lecteur et sélectionne un titre pour y accéder. |
+| Créer une playlist | Sur mobile, touche **Créer**. Depuis un morceau, choisis **⋯ → Ajouter à une playlist → Nouvelle playlist**. |
+| Retirer un morceau | Dans la playlist, sélectionne **⋯ → Retirer de cette playlist**. Le fichier reste dans la bibliothèque. |
+| Retrouver un titre entendu récemment | Ouvre **Historique**. Cette vue rassemble tes lectures Spotifree et les écoutes du compte Spotify partagé. |
+
+Sur ordinateur, utilise **Ctrl + K** pour chercher, **Espace** pour lire ou mettre en pause, et **← / →** pour reculer ou avancer de 10 secondes. Pour contrôler la lecture au clavier, quitte d’abord le champ de recherche.
+
+## Mon DJ
+
+Depuis l’accueil, ouvrir **Mon DJ**. Laisser le champ vide pour une sélection personnalisée ou écrire
+« du rock des années 2000 », « rap ou jazz », « mes favoris » ou le nom d’un artiste.
+Les suggestions dépendent de la bibliothèque. Le bouton **Remélanger** change le premier titre
+quand plusieurs morceaux sont disponibles. Pendant la lecture, toucher le titre du mix en haut
+du lecteur agrandi pour changer de demande.
+
+Le DJ utilise uniquement les titres disponibles et lit chaque morceau en entier, sans voix ni fondu.
+Le tirage favorise les artistes écoutés et les favoris, réduit le poids des passages rapides
+et réserve régulièrement une place aux titres absents des favoris et de l’historique chargé.
+À la fin d’une sélection de plusieurs titres, il renouvelle l’ordre de lecture.
+Les demandes sont interprétées localement par mots-clés. Les ambiances reposent sur des associations
+de genres, sans analyse du son.
+
+## Écouter sur ton téléphone
+
+1. Connecte ton téléphone au même Wi-Fi privé que l’ordinateur. Laisse le PC allumé et le serveur en marche.
+2. Sur le PC, avec le compte principal, ouvre **Profil → Paramètres → Accès mobile**.
+3. Sur le téléphone, ouvre l’adresse affichée, par exemple `http://192.168.1.20:5080`. Utilise bien l’adresse indiquée par ton PC. Sur le téléphone, `127.0.0.1` désigne le téléphone lui-même.
+4. Connecte-toi avec le même compte Spotifree. Sur iPhone, ouvre le menu de partage de Safari et choisis **Sur l’écran d’accueil** pour créer un raccourci.
+
+### Gestes du lecteur
+
+- Touche la barre du morceau en bas de l’écran pour ouvrir le grand lecteur.
+- Glisse la pochette vers la gauche pour passer au titre suivant, ou vers la droite pour revenir au précédent.
+- Fais glisser le curseur de progression pour avancer ou reculer dans le morceau.
+- Glisse verticalement sur la pochette ou touche le chevron pour réduire le lecteur.
+
+### Passer du PC au téléphone
+
+Lance un morceau sur le PC, puis ouvre Spotifree sur ton téléphone. Le lecteur affiche automatiquement le morceau en pause, sa position et la file d’attente. **Appuie sur Lecture sur le téléphone** pour mettre le PC en pause. Le transfert fonctionne aussi dans l’autre sens.
+
+La position est enregistrée toutes les quatre secondes pendant la lecture, ainsi qu’à la pause et après un déplacement dans le morceau. Pour retrouver un passage précis, mets la lecture en pause et attends quelques secondes avant de changer d’appareil.
+
+Les favoris, les playlists, le nom du profil, les écoutes et les titres passés sont synchronisés par compte. Le volume reste propre à chaque appareil. La lecture nécessite une connexion au serveur, même avec le raccourci sur l’écran d’accueil.
+
+## Gérer la bibliothèque
+
+Sur le PC, le compte principal peut ouvrir **Profil → Paramètres → Contrôler le crawler**. Ce service relève les écoutes Spotify toutes les cinq minutes et recherche des découvertes quand Spotify est en pause. Tu peux régler les genres préférés, la place des surprises et l’influence des favoris. Ces réglages agissent sur les futurs ajouts. Pour changer uniquement ce que tu écoutes maintenant, utilise **Mon DJ**.
+
+La bibliothèque s’actualise toutes les 30 secondes. Ouvre **Téléchargements** pour suivre les titres en attente et vérifier l’espace disponible.
+
+### Récupérer un titre manquant
+
+Ouvrir **Téléchargements** avec la flèche en haut à droite. Les titres écoutés sur Spotify passent avant
+les découvertes. Le bouton **Réessayer** remet un titre en échec dans la file. Les découvertes attendent
+la prochaine pause Spotify. Si un fichier a été déplacé, le remettre à sa place suffit aussi.
+La date affichée sous une erreur indique quand le titre pourra être traité à nouveau.
+
+Pour un fichier que tu as le droit de copier, choisir **Importer** à côté du titre. Le serveur accepte un MP3
+de 40 Mio maximum, vérifie sa durée à dix secondes près et réécrit les métadonnées. Il conserve la pochette
+de l’album et refuse d’écraser un MP3 disponible. Vérifie la version choisie à l’oreille, car deux versions
+peuvent avoir la même durée.
+
+## Dépannage
+
+| Problème | À vérifier |
+| --- | --- |
+| « Connexion impossible » | Ouvre [l’état du serveur](http://127.0.0.1:5020/health) sur le PC. Si la page ne répond pas, vérifie le premier terminal. Après un changement de configuration, redémarre le serveur et utilise une adresse en `http://`. |
+| Compte temporairement bloqué | Après cinq échecs en cinq minutes, attends une minute avant de réessayer. |
+| Port 5173 occupé | Essaie d’ouvrir [l’interface déjà lancée](http://127.0.0.1:5173/). Si une ancienne instance tourne, arrête-la dans son terminal avant de relancer le client. |
+| Le téléphone ne trouve pas le PC | Vérifie le Wi-Fi, le réglage `MOBILE_HOST` et l’adresse dans **Accès mobile**. Si l’adresse a changé, redémarre le serveur et actualise ton raccourci. |
+| Le téléphone affiche une ancienne interface | Depuis la racine du projet, lance `npm --prefix client run build`, puis rouvre l’application sur le téléphone. |
+| Les playlists sont différentes | Vérifie que le compte est identique sur les deux appareils. Rouvre chaque ancien navigateur avec son compte d’origine et laisse la synchronisation se terminer avant d’effacer ses données. |
+
+## Installer Spotifree
+
+Depuis la racine du projet, installe les dépendances du client et prépare la version mobile.
+
+```sh
+npm --prefix client ci
+npm --prefix client run build
+```
+
+### Préparer le serveur
+
+Depuis `server/`, avec Node.js 22.13 ou plus récent, Python 3.12, FFmpeg et FFprobe dans le PATH.
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp -n .env.example .env
+```
+
+Dans `server/.env`, renseigne `ADMIN_USERNAME` et `ADMIN_PASSWORD` pour le compte principal. Pour activer l’accès mobile, mets `MOBILE_HOST=auto` ou indique l’adresse IPv4 privée du PC. Laisse cette valeur vide pour désactiver l’accès mobile. Redémarre le serveur après chaque modification.
+
+1. Configurer PostgreSQL dans `.env`. Pour Supabase, utiliser le pooler de session et `DB_SSL=true`. Le certificat se trouve dans `db/`. Le rôle qui applique le schéma doit pouvoir lire et écrire l'historique protégé par RLS. Le propriétaire de la table le peut par défaut.
+2. Dans le [tableau de bord Spotify](https://developer.spotify.com/dashboard), déclarer exactement `http://127.0.0.1:3000/callback` comme URI de redirection. Renseigner `CLIENT_ID` et `CLIENT_SECRET`.
+3. Appliquer le schéma avec `npm run seed`. Ce script conserve les morceaux existants.
+4. Lancer `npm start` et le laisser tourner. Le même processus sert l’API sur le port 5020 et la connexion Spotify sur le port 3000. Le frontend Vite utilise le port 5173.
+5. Pour une première connexion ou une nouvelle autorisation, ouvrir [la connexion Spotify](http://127.0.0.1:5020/login) et autoriser `user-read-recently-played` et `user-read-currently-playing`. Spotify revient sur le port 3000. Le serveur enregistre le jeton dans `.env` puis redirige vers [la confirmation](http://127.0.0.1:3000/spotify). Le lien de retour est à usage unique. Le compte est repris au prochain cycle et aux démarrages suivants.
+6. Ouvrir [Swagger](http://127.0.0.1:5020/api/) ou [l’état du crawler](http://127.0.0.1:5020/crawler/status). Pour désactiver le démarrage automatique, définir `CRAWLER_ENABLED=false`. La commande `npm run token` reste disponible pour lancer uniquement la connexion, sans l’API.
+
+Une fois le serveur lancé, ouvre un autre terminal à la racine du projet et lance `npm --prefix client start`. Rejoins ensuite [l’écran de connexion](#se-connecter).
+
+## Notifications Discord
+
+Dans `server/.env`, colle l’URL complète du webhook du salon après `DISCORD_WEBHOOK_URL=`, puis enregistre le fichier. Aucun jeton de bot n’est nécessaire. Le serveur relit la configuration au prochain ajout ou à la consultation de [son état](http://127.0.0.1:5020/health). Pour désactiver les annonces, vide la valeur. Garde cette URL secrète.
+
+Le serveur annonce un morceau quand son premier MP3 est enregistré, y compris pour les découvertes et les imports manuels. Les écoutes répétées, les échecs et les titres déjà disponibles ne déclenchent aucune annonce. Les ajouts sont regroupés sur 30 secondes, avec au maximum dix titres par message. Chaque fiche contient le titre, l’artiste, l’album, la durée, le lien Spotify et la pochette si elle est disponible.
+
+Dans `GET /health`, `discord.enabled` indique que le format du lien est accepté. `lastSentAt` indique le dernier envoi confirmé par Discord, `pending` le nombre de titres en attente et `lastError` la dernière erreur. La file reste en mémoire. Un arrêt brutal ou un changement de webhook peut donc supprimer les annonces en attente. Les erreurs Discord ne bloquent pas les téléchargements.
+
+## Stockage local
+
+`STORAGE_LIMIT_GB=100` dans `server/.env` limite les MP3 et les pochettes de Spotifree à 100 Go (1 Go = 1 000 000 000 octets). Redémarre le backend après avoir modifié cette valeur. La jauge est visible dans **Téléchargements** et **Paramètres**, ainsi que dans la barre du haut sur grand écran. Elle indique la place restante dans le quota de Spotifree. Les fichiers temporaires de conversion utilisent aussi de l’espace sur le disque pendant le traitement.
+
+À 80 % du quota, le webhook Discord reçoit une alerte. Après confirmation, le fichier `.spotifree-storage-alert` du dossier média évite de répéter l’alerte au redémarrage. L’alerte se réactive quand la bibliothèque repasse sous le seuil.
+
+Si le prochain fichier dépasse le quota ou si le disque a moins de 2 Gio libres, Spotifree suspend les téléchargements, les découvertes et les imports. Les morceaux existants et la synchronisation des écoutes restent accessibles. Rien n’est supprimé automatiquement. Le serveur actualise le compteur à chaque ajout et vérifie les changements externes au prochain contrôle après une minute. Les téléchargements reprennent au prochain cycle où il y a assez de place.
+
+## Données et sauvegardes
+
+Sauvegarde PostgreSQL et le dossier des médias ensemble. Le schéma `spotifree_private` contient les profils, les identifiants, les favoris, les sessions et la reprise de lecture. Les nouveaux mots de passe sont hachés avec scrypt et un sel individuel. Le courriel sert d’identifiant sans vérification par courriel. Le serveur importe les anciens favoris et sessions SQLite au démarrage. Conserve `server/accounts.sqlite` comme sauvegarde.
+
+### Genres et pochettes
+
+Le premier appel authentifié à `GET /dj/genres` lance l’identification des genres en arrière-plan.
+Les genres du crawler sont réutilisés. Le serveur interroge Spotify si l’identifiant est connu. Si nécessaire, il recherche le nom
+de l’artiste principal chez [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API), puis auprès
+de la [recherche d’artistes Apple](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/)
+en secours. Les demandes du DJ et les préférences personnelles ne sont pas envoyées à ces services.
+PostgreSQL conserve les genres dans `artists.genres` avec une réactualisation après 28 jours.
+La table `music_artists` relie les titres aux artistes dans l’ordre des crédits. Les anciens crédits
+sont découpés sur la virgule suivie d’une espace. Les nouvelles synchronisations utilisent la liste Spotify.
+Lancer `npm --prefix server run artists` pour migrer une installation existante.
+Au premier démarrage avec l’ancienne table SQLite, le serveur reprend les dernières données,
+vérifie les liens puis renomme cette table en `artist_genres_backup`. Un artiste peut avoir plusieurs styles ou rester sans genre connu.
+
+La couleur des pochettes est enregistrée dans `album.cover_color` à chaque nouveau téléchargement. Pour une base existante, lancer `npm --prefix server run colors` depuis la racine avec la configuration du serveur (ou `npm run colors` depuis `server/`). La commande ajoute la colonne manquante et analyse avec FFmpeg les JPEG locaux sans couleur enregistrée. Elle peut être relancée sans recalculer les albums déjà traités.
 
 ## Organisation du projet
 
@@ -22,110 +194,6 @@ et le dossier des médias pour pouvoir restaurer la bibliothèque.
 | [server/services/audio](server/services/audio) | Sources audio, comparaison des titres et encodage |
 | [server/repositories](server/repositories) | Requêtes et transactions PostgreSQL pour les albums, les titres et les téléchargements |
 | [server/db](server/db) | Connexion, schéma et initialisation de la base |
-
-## Écouter dans Spotifree
-
-Une fois le backend configuré, lancer les deux commandes depuis la racine du projet dans deux terminaux distincts.
-
-```sh
-npm --prefix server start
-npm --prefix client start
-```
-
-À la première installation, exécuter aussi `npm --prefix client ci` avant de lancer le client.
-Ouvrir [Spotifree](http://127.0.0.1:5173/). Si le client tourne déjà, la commande affiche son adresse et se termine. Le premier terminal garde le serveur actif. Utiliser `Ctrl+C` dans ce terminal pour l’arrêter.
-La bibliothèque se rafraîchit toutes les 30 secondes. L’accueil propose des raccourcis, des mix par artiste,
-les écoutes récentes et les découvertes. Les vues Titres, Albums et Artistes affichent 24 éléments par page.
-L’accueil, la recherche, les playlists et l’historique affichent uniquement les titres dont le MP3 est présent
-sur le disque et non vide. Le menu de chaque titre permet de consulter sa source, de l’ajouter à une
-playlist ou de le placer à la suite du titre en cours.
-
-### Récupérer un titre manquant
-
-Ouvrir **Téléchargements** avec la flèche en haut à droite. Les titres écoutés sur Spotify passent avant
-les découvertes. Le bouton **Réessayer** remet un titre en échec dans la file. Les découvertes attendent
-la prochaine pause Spotify. Si un fichier a été déplacé, le remettre à sa place suffit aussi.
-La date affichée sous une erreur indique quand le titre pourra être traité à nouveau.
-
-Au quatrième essai, le serveur compare aussi la liste des pistes de l’album sur YouTube Music.
-Pour accepter une variante de titre en japonais, il vérifie l’artiste, l’album, le nombre de pistes,
-la position du morceau, la version et la durée à deux secondes près.
-
-Après quatre tentatives infructueuses, Spotifree recherche le morceau par artiste et titre via
-[l’API Audius](https://api.audius.co/v1). Si Audius ne fournit pas de fichier valide, le serveur
-essaie ensuite [hearthis.at](https://hearthis.at/api/). Il transmet uniquement l’artiste et le titre
-aux deux catalogues. Le téléchargement est automatique pour les pistes publiques
-dont l’artiste a activé le téléchargement gratuit. Il faut que le titre et l’artiste correspondent,
-avec deux secondes de tolérance sur la durée annoncée et celle du fichier. Les fichiers de plus
-de 100 Mio sont ignorés. Le lien conservé pointe vers la page du morceau. Aucun compte
-n’est nécessaire pour les téléchargements publics testés. Les pistes payantes ou réservées
-aux abonnés sont ignorées.
-
-Si cette recherche échoue, le serveur revérifie Audius, puis hearthis.at tous les sept jours pendant les cycles
-de synchronisation. Les titres qui attendent cette vérification ne bloquent pas les nouvelles
-découvertes. Utilise **Réessayer** pour relancer aussi les autres sources.
-
-Le lien **Spotify2MP3** ouvre la page du titre dans un autre onglet et transmet son identifiant public
-au site. Le site [exclut les téléchargements automatisés en masse](https://spotify2mp3.com/terms).
-Pour un fichier que tu as le droit de copier, choisir **Importer** à côté du titre. Le serveur accepte un MP3
-de 40 Mio maximum, vérifie sa durée à dix secondes près et réécrit les métadonnées. Il conserve la pochette
-de l’album et refuse d’écraser un MP3 disponible. Vérifie la version choisie à l’oreille, car deux versions
-peuvent avoir la même durée.
-
-Le mix du jour alterne jusqu’à 30 morceaux disponibles parmi tes écoutes et les découvertes.
-Il est calculé localement. Le bouton + permet de garder une copie de cette sélection.
-Les playlists, les titres aimés, le volume, le nom du profil et les 200 dernières lectures locales
-restent dans ce navigateur, à cette adresse. Ces données ne sont pas envoyées à Spotify.
-La page Historique rassemble les lectures locales et les écoutes remontées par Spotify.
-La détection des pauses du crawler repose uniquement sur la lecture du compte Spotify.
-
-Utiliser `Ctrl+K` pour chercher. Hors des champs et boutons actifs, utiliser `Espace` pour la lecture ou la pause
-et les flèches gauche et droite pour reculer ou avancer de dix secondes.
-
-## Installation du backend
-
-Depuis `server/`, avec Node.js 22.9 ou plus récent, Python 3.12, FFmpeg et FFprobe dans le PATH.
-
-```sh
-npm ci
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-cp -n .env.example .env
-```
-
-1. Configurer PostgreSQL dans `.env`. Pour Supabase, utiliser le pooler de session et `DB_SSL=true`. Le certificat se trouve dans `db/`. Le rôle qui applique le schéma doit pouvoir lire et écrire l'historique protégé par RLS. Le propriétaire de la table le peut par défaut.
-2. Dans le [tableau de bord Spotify](https://developer.spotify.com/dashboard), déclarer exactement `http://127.0.0.1:3000/callback` comme URI de redirection. Renseigner `CLIENT_ID` et `CLIENT_SECRET`.
-3. Appliquer le schéma avec `npm run seed`. Ce script conserve les morceaux existants.
-4. Lancer `npm start` et le laisser tourner. Le même processus sert l’API sur le port 5020 et la connexion Spotify sur le port 3000. Le frontend Vite utilise le port 5173.
-5. Pour une première connexion ou une nouvelle autorisation, ouvrir [la connexion Spotify](http://127.0.0.1:5020/login) et autoriser `user-read-recently-played` et `user-read-currently-playing`. Spotify revient sur le port 3000. Le serveur enregistre le jeton dans `.env` puis redirige vers [la confirmation](http://127.0.0.1:3000/spotify). Le lien de retour est à usage unique. Le compte est repris au prochain cycle et aux démarrages suivants.
-6. Ouvrir [Swagger](http://127.0.0.1:5020/api/) ou [l’état du crawler](http://127.0.0.1:5020/crawler/status). Pour désactiver le démarrage automatique, définir `CRAWLER_ENABLED=false`. La commande `npm run token` reste disponible pour lancer uniquement la connexion, sans l’API.
-
-Les fichiers de configuration privés sont exclus de Git. Garder ce serveur local, car ses routes ne demandent pas de mot de passe. Les origines de développement locales sur les ports 3000 et 5173 sont acceptées. Pour une autre origine, définir `CLIENT_ORIGIN`.
-
-## Notifications Discord
-
-Dans `server/.env`, colle l’URL complète du webhook du salon après `DISCORD_WEBHOOK_URL=`, puis enregistre le fichier. Aucun jeton de bot n’est nécessaire. Le serveur relit la configuration au prochain ajout ou à la consultation de [son état](http://127.0.0.1:5020/health). Pour désactiver les annonces, vide la valeur. Garde cette URL secrète.
-
-Le serveur annonce un morceau quand son premier MP3 est enregistré, y compris pour les découvertes et les imports manuels. Les écoutes répétées, les échecs et les titres déjà disponibles ne déclenchent aucune annonce. Les ajouts sont regroupés sur 30 secondes, avec au maximum dix titres par message. Chaque fiche contient le titre, l’artiste, l’album, la durée, le lien Spotify et la pochette si elle est disponible.
-
-Dans `GET /health`, `discord.enabled` indique que le format du lien est accepté. `lastSentAt` indique le dernier envoi confirmé par Discord, `pending` le nombre de titres en attente et `lastError` la dernière erreur. La file reste en mémoire. Un arrêt brutal ou un changement de webhook peut donc supprimer les annonces en attente. Les erreurs Discord ne bloquent pas les téléchargements.
-
-## Stockage local
-
-`STORAGE_LIMIT_GB=100` dans `server/.env` limite les MP3 et les pochettes de Spotifree à 100 Go (1 Go = 1 000 000 000 octets). Redémarre le backend après avoir modifié cette valeur. La jauge est visible dans **Téléchargements** et **Paramètres**, ainsi que dans la barre du haut sur grand écran. Elle indique la place restante dans le quota de Spotifree. Les fichiers temporaires de conversion utilisent aussi de l’espace sur le disque pendant le traitement.
-
-À 80 % du quota, le webhook Discord reçoit une alerte. Après confirmation, le fichier `.spotifree-storage-alert` du dossier média évite de répéter l’alerte au redémarrage. L’alerte se réactive quand la bibliothèque repasse sous le seuil.
-
-Si le prochain fichier dépasse le quota ou si le disque a moins de 2 Gio libres, Spotifree suspend les téléchargements, les découvertes et les imports. Les morceaux existants et la synchronisation des écoutes restent accessibles. Rien n’est supprimé automatiquement. Le serveur actualise le compteur à chaque ajout et vérifie les changements externes au prochain contrôle après une minute. Les téléchargements reprennent au prochain cycle où il y a assez de place.
-
-## Fonctionnement
-
-- La synchronisation lit les [50 écoutes les plus récentes](https://developer.spotify.com/documentation/web-api/reference/get-recently-played). Chaque paire morceau et date est unique. Après une longue interruption, les écoutes au-delà de cette fenêtre peuvent manquer. Les pistes locales, podcasts et entrées incomplètes sont ignorés.
-- Si Spotify confirme une pause ou répond HTTP 204, cinq recherches au maximum explorent des pages aléatoires des artistes récemment écoutés. Les [recommandations Spotify](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api) sont restreintes pour les nouvelles applications. Les découvertes ne créent pas d'écoute. La file de découvertes est limitée à 100 titres en attente. Elle se remplit au fil des cycles, sans limite fixe pour la taille totale de la bibliothèque.
-- Les titres écoutés ont priorité. Une lecture en cours ou un état inconnu bloque le démarrage de nouvelles découvertes. Les transferts déjà lancés peuvent finir. Le serveur respecte le délai `Retry-After` de Spotify.
-- Spotify fournit les métadonnées et les pochettes. Pour les morceaux dont tu peux télécharger une copie, [yt-dlp](https://github.com/yt-dlp/yt-dlp) cherche sur YouTube. Les nouvelles tentatives consultent aussi le catalogue YouTube Music via `ytmusicapi`. Si la dernière recherche ne trouve aucun résultat fiable, le serveur essaie SoundCloud. Il compare le titre, l’artiste et la durée avec une marge de dix secondes maximum, réduite à deux secondes pour les variantes de titre sur YouTube Music et pour SoundCloud. FFmpeg encode le MP3 avec ses métadonnées. La version audio et la qualité peuvent différer de Spotify. Le champ `source_url` permet de vérifier la source retenue. Les recherches transmettent aux services concernés le nom de l’artiste, le titre et parfois l’album. Les jetons Spotify et les accès PostgreSQL restent sur le serveur.
-- Deux transferts audio et deux pochettes peuvent avancer simultanément. Chaque fichier est publié par renommage après succès. Les tentatives suivantes varient la recherche et attendent 5, 10 puis 20 minutes au minimum avant le passage à Audius. Les réservations interrompues expirent après 10 minutes. Les transferts cessent de démarrer sous 2 Gio libres.
-- Le dossier par défaut est `server/media/<idSpotifyAlbum>/`. Il contient `cover.jpg` et un fichier `<idSpotifyTitre>.mp3` par morceau. Pour changer de disque, déplacer ce dossier et définir `MEDIA_DIR` avant le redémarrage. Pour utiliser une autre installation récente de yt-dlp, définir `YTDLP_PATH`.
 
 ## API pour le frontend
 
