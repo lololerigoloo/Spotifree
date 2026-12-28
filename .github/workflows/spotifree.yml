@@ -83,9 +83,17 @@ jobs:
           else
             tag=latest
           fi
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$SPOTIFREE_IMAGE")"
           for version in "sha-$GITHUB_SHA" "$tag"; do
             docker tag "$SPOTIFREE_IMAGE" "$image:$version"
-            docker push "$image:$version"
+            # Publier uniquement le manifeste de la plateforme testée sur le runner.
+            if ! docker push --platform "$platform" "$image:$version"; then
+              echo "::error::Publication impossible pour $image:$version. En cas de refus GHCR, vérifier Package settings → Manage Actions access → $GITHUB_REPOSITORY → Write."
+              exit 1
+            fi
+            docker buildx imagetools inspect "$image:$version" > /dev/null
+            echo "Image vérifiée $image:$version ($platform)" >> "$GITHUB_STEP_SUMMARY"
           done
-          echo "Image publiée $image:$tag" >> "$GITHUB_STEP_SUMMARY"
