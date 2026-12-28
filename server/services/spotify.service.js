@@ -93,7 +93,9 @@ class SpotifyService {
     // Le script de connexion peut renouveler les permissions pendant que le serveur tourne.
     async reloadToken() {
         if (!this.reloadEnv) return;
-        const file = await fs.readFile(path.join(__dirname, '../.env'), 'utf8').catch(() => null);
+        const file = await fs
+            .readFile(path.join(process.env.SPOTIFREE_DATA_DIR || path.join(__dirname, '..'), '.env'), 'utf8')
+            .catch(() => null);
         const token = file && dotenv.parse(file).SPOTIFY_REFRESH_TOKEN;
         if (token && token !== this.configuredToken) {
             this.configuredToken = token;

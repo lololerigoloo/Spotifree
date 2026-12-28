@@ -25,6 +25,11 @@ function createApp({ port, loginReady, crawler, music, media, downloads, discord
         next();
     });
     app.use(cors({ origin: true, credentials: true, exposedHeaders: ['Retry-After'] }));
+    if (process.env.SPOTIFREE_CONTAINER === '1') {
+        app.use(
+            express.static(require('node:path').join(__dirname, '../client/dist'), { index: 'index.html' })
+        );
+    }
     if (accounts) {
         const protectedApi = express.Router();
         accounts.mount(protectedApi);

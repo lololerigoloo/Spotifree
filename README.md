@@ -4,7 +4,7 @@
 
 **Déjà installé ?** Ouvre [Spotifree sur le PC](http://127.0.0.1:5173/). Pour une première installation, commence par [installer Spotifree](#installer-spotifree).
 
-[Lecture](#écouter-et-organiser-ta-musique) · [Mon DJ](#mon-dj) · [Téléphone](#écouter-sur-ton-téléphone) · [Dépannage](#dépannage)
+[Docker](#installer-avec-docker-compose) · [GitHub Actions](#publier-une-version-avec-github-actions) · [Lecture](#écouter-et-organiser-ta-musique) · [Mon DJ](#mon-dj) · [Téléphone](#écouter-sur-ton-téléphone) · [Dépannage](#dépannage)
 
 ## Démarrer Spotifree
 
@@ -109,6 +109,42 @@ peuvent avoir la même durée.
 | Le téléphone ne trouve pas le PC | Vérifie le Wi-Fi, le réglage `MOBILE_HOST` et l’adresse dans **Accès mobile**. Si l’adresse a changé, redémarre le serveur et actualise ton raccourci. |
 | Le téléphone affiche une ancienne interface | Depuis la racine du projet, lance `npm --prefix client run build`, puis rouvre l’application sur le téléphone. |
 | Les playlists sont différentes | Vérifie que le compte est identique sur les deux appareils. Rouvre chaque ancien navigateur avec son compte d’origine et laisse la synchronisation se terminer avant d’effacer ses données. |
+
+## Installer avec Docker Compose
+
+Cette installation utilise une **nouvelle base PostgreSQL locale** et un dossier de médias vide. Elle ne copie aucune donnée de l’installation classique. Si tu utilises déjà Spotifree, conserve ton installation et tes sauvegardes. Arrête les serveurs classiques avant de lancer Docker sur les mêmes ports.
+
+Une fois la [première image publiée](#publier-une-version-avec-github-actions), installe Docker avec le module Compose. Télécharge [compose.yaml](compose.yaml) et [.env.example](.env.example) dans un même dossier. Tu n’as besoin ni de Node.js ni de Python sur la machine.
+
+1. Copie `.env.example` en `.env` dans ce dossier. Ce fichier est distinct de `server/.env`.
+2. Définis deux mots de passe uniques et différents pour `DB_PASSWORD` et `ADMIN_PASSWORD`. Note le premier en lieu sûr. PostgreSQL l’utilise à la création du volume. Le modifier dans le fichier seul ne change pas le mot de passe de la base existante.
+3. Dans ce dossier, exécute `docker compose up -d`. Docker télécharge les images et initialise la base.
+4. Ouvre [Spotifree sur le PC](http://127.0.0.1:5020/) et connecte-toi avec `admin` et ton mot de passe administrateur. Le client et l’API partagent le port 5020. Cette configuration Docker limite l’accès au PC. Pour le téléphone, utilise l’[installation classique](#installer-spotifree).
+5. Pour connecter Spotify, enregistre `http://127.0.0.1:3000/callback` comme adresse de retour dans le tableau de bord Spotify. Renseigne `CLIENT_ID` et `CLIENT_SECRET` dans `.env`, relance `docker compose up -d`, puis ouvre [la connexion Spotify](http://127.0.0.1:5020/login). Après autorisation, règle `CRAWLER_ENABLED=true` et relance la même commande.
+
+| Besoin | Commande |
+| --- | --- |
+| Voir les erreurs de démarrage | `docker compose logs --tail 80 app` |
+| Arrêter en conservant les données | `docker compose down` |
+| Récupérer une nouvelle version | `docker compose pull app` puis `docker compose up -d` |
+| Utiliser une version précise | Définir `SPOTIFREE_IMAGE=ghcr.io/lololerigoloo/spotifree:v1.0.0` dans `.env` avec une version publiée, puis relancer Compose |
+
+Sauvegarde les volumes `postgres` et `data` avant une mise à jour. Le second contient notamment les médias et le jeton Spotify. **Ne lance pas `docker compose down -v` sur ton installation** car cette option supprime les volumes.
+
+## Publier une version avec GitHub Actions
+
+Le [workflow Spotifree](.github/workflows/spotifree.yml) s’exécute sur GitHub après l’envoi de ces fichiers au dépôt. Aucun mot de passe personnel, accès à Supabase ou secret Spotify n’est nécessaire dans GitHub Actions.
+
+| Événement | Résultat si les contrôles réussissent |
+| --- | --- |
+| Pull request vers `main` | Tests, construction et démarrage temporaire de l’image sans publication |
+| Push sur `main` ou lancement manuel sur `main` | Publication de `latest` et de `sha-<commit>` |
+| Push d’une étiquette comme `v1.0.0` | Publication de `v1.0.0` et de `sha-<commit>` sans déplacer `latest` |
+
+1. Dans **Actions → Spotifree**, ouvre l’exécution pour suivre les tâches `check` et `image`. Pour relancer manuellement, choisis **Run workflow → main**.
+2. Les tests utilisent des données temporaires. Le workflow construit une image Linux AMD64, démarre PostgreSQL et Spotifree, puis vérifie l’API, la page d’accueil et la connexion administrateur.
+3. GitHub publie l’image dans **Packages** avec son jeton temporaire `GITHUB_TOKEN`. Si l’image reste privée, les utilisateurs autorisés doivent se connecter via `docker login ghcr.io` avec un jeton classique doté de `read:packages`. Pour autoriser le téléchargement anonyme, vérifie le contenu de l’image avant de choisir la visibilité publique dans **Package settings**.
+4. Pour marquer une version, depuis le commit à publier, exécute `git tag v1.0.0` puis `git push origin v1.0.0` en adaptant le numéro. Les installations existantes se mettent à jour uniquement lorsque leur utilisateur relance les commandes de mise à jour.
 
 ## Installer Spotifree
 

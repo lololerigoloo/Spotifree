@@ -47,7 +47,10 @@ class Server {
 
     async launch() {
         await this.accounts.initialize();
-        const file = require('node:path').join(__dirname, 'accounts.sqlite');
+        const file = require('node:path').join(
+            process.env.SPOTIFREE_DATA_DIR || __dirname,
+            'accounts.sqlite'
+        );
         const db = new (require('node:sqlite').DatabaseSync)(file);
         if (db.prepare("SELECT name FROM sqlite_master WHERE name='artist_genres'").get()) {
             await migrateArtists(pool);
@@ -55,29 +58,33 @@ class Server {
                 db.exec('ALTER TABLE artist_genres RENAME TO artist_genres_backup');
         }
         db.close();
-        this.server = this.app.listen(PORT, '127.0.0.1', (error) => {
-            // Express 5 transmet aussi les échecs d’écoute au callback.
-            if (error) {
-                console.error(
-                    error.code === 'EADDRINUSE'
-                        ? `Le port ${PORT} est déjà utilisé. Aucun nouveau crawler lancé.`
-                        : error.message
-                );
-                process.exitCode = 1;
-                return;
-            }
-            console.log(`Serveur sur http://127.0.0.1:${PORT}`);
-            console.log(`Swagger sur http://127.0.0.1:${PORT}/api`);
+        this.server = this.app.listen(
+            PORT,
+            process.env.SPOTIFREE_CONTAINER === '1' ? '0.0.0.0' : '127.0.0.1',
+            (error) => {
+                // Express 5 transmet aussi les échecs d’écoute au callback.
+                if (error) {
+                    console.error(
+                        error.code === 'EADDRINUSE'
+                            ? `Le port ${PORT} est déjà utilisé. Aucun nouveau crawler lancé.`
+                            : error.message
+                    );
+                    process.exitCode = 1;
+                    return;
+                }
+                console.log(`Serveur sur http://127.0.0.1:${PORT}`);
+                console.log(`Swagger sur http://127.0.0.1:${PORT}/api`);
 
-            this.mobile.start();
-            if (PORT !== spotifyLogin.PORT) this.loginServer = spotifyLogin.listenForLogin();
-            this.media.storage.inspect().catch((error) => console.error('Stockage', error.message));
+                this.mobile.start();
+                if (PORT !== spotifyLogin.PORT) this.loginServer = spotifyLogin.listenForLogin();
+                this.media.storage.inspect().catch((error) => console.error('Stockage', error.message));
 
-            // Démarrage automatique du crawler
-            if (process.env.CRAWLER_ENABLED !== 'false') {
-                this.crawler.start();
+                // Démarrage automatique du crawler
+                if (process.env.CRAWLER_ENABLED !== 'false') {
+                    this.crawler.start();
+                }
             }
-        });
+        );
     }
 
     /**

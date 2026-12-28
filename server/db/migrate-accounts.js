@@ -3,7 +3,11 @@ const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-async function migrate(pool, users, file = path.join(__dirname, '../accounts.sqlite')) {
+async function migrate(
+    pool,
+    users,
+    file = path.join(process.env.SPOTIFREE_DATA_DIR || path.join(__dirname, '..'), 'accounts.sqlite')
+) {
     const favorites = [],
         sessions = [];
     if (file && fs.existsSync(file)) {

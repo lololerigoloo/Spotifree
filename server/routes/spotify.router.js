@@ -29,7 +29,7 @@ async function saveToken(file, token) {
 function createLoginApp({
     env = process.env,
     request = globalThis.fetch,
-    file = path.resolve(__dirname, '../.env'),
+    file = path.resolve(process.env.SPOTIFREE_DATA_DIR || path.join(__dirname, '..'), '.env'),
 } = {}) {
     const app = express();
     const clientId = env.SPOTIFY_CLIENT_ID || env.CLIENT_ID;
@@ -124,9 +124,13 @@ function createLoginApp({
 }
 
 function listenForLogin() {
-    const server = createLoginApp().listen(PORT, '127.0.0.1', () => {
-        console.log('Connexion Spotify sur ' + ORIGIN + '/login');
-    });
+    const server = createLoginApp().listen(
+        PORT,
+        process.env.SPOTIFREE_CONTAINER === '1' ? '0.0.0.0' : '127.0.0.1',
+        () => {
+            console.log('Connexion Spotify sur ' + ORIGIN + '/login');
+        }
+    );
     server.on('error', (error) => {
         if (error.code !== 'EADDRINUSE') throw error;
         console.warn(

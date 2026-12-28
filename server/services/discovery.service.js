@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const FILE = path.resolve(__dirname, '../.discovery.json');
+const FILE = path.resolve(process.env.SPOTIFREE_DATA_DIR || path.join(__dirname, '..'), '.discovery.json');
 const DEFAULTS = { surprise: 15, similar: 35, genres: [], likeWeight: 4, avoidSkips: true };
 const STYLES = [
     'jazz',

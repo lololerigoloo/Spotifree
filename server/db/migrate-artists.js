@@ -2,7 +2,10 @@
 const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
-async function migrate(pool, file = path.join(__dirname, '../accounts.sqlite')) {
+async function migrate(
+    pool,
+    file = path.join(process.env.SPOTIFREE_DATA_DIR || path.join(__dirname, '..'), 'accounts.sqlite')
+) {
     let rows = [];
     if (fs.existsSync(file)) {
         const sqlite = new DatabaseSync(file, { readOnly: true });
