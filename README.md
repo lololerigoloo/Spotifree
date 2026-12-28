@@ -28,6 +28,16 @@ Si tu as déjà un identifiant configuré dans `server/.env`, utilise-le dans **
 Ta session dure 30 jours, même après un redémarrage du serveur. Ton **compte Spotifree** conserve tes préférences. Le **compte Spotify** connecté au serveur alimente la bibliothèque commune.
 
 > **Réseau privé uniquement.** En HTTP, les mots de passe et les cookies de session circulent en clair. Utilise un mot de passe différent de celui de Spotify et n’expose pas le serveur à Internet. Toute personne ayant accès à la page d’inscription peut créer un compte et consulter la bibliothèque commune.
+### Première ouverture
+
+Sur le PC qui héberge Spotifree, connecte-toi avec le compte principal (`admin` par défaut avec Docker). L’assistant apparaît si Spotify n’est pas encore configuré. Tu peux le rouvrir dans **Profil → Paramètres → Bibliothèque et Spotify**. Ces réglages sont communs à tous les profils du serveur.
+
+1. Garde le dossier proposé ou indique le chemin absolu d’un dossier vide dédié à Spotifree. Avec Docker, choisis le volume monté ou un sous-dossier direct. Pour changer le dossier hôte, il faut modifier le montage Docker. Le changement de dossier est bloqué si la bibliothèque contient des fichiers ou si une synchronisation est en cours.
+2. Dans le [tableau de bord Spotify](https://developer.spotify.com/dashboard), crée ou ouvre ton application Web API et enregistre exactement `http://127.0.0.1:3000/callback` comme URI de redirection.
+3. Copie le **Client ID** dans Spotifree, clique sur **Enregistrer et connecter Spotify** et autorise l’accès sur Spotify. La synchronisation démarre automatiquement. Tu peux aussi enregistrer uniquement le dossier et connecter Spotify plus tard.
+
+Aucun secret client à saisir. Le serveur conserve le chemin et le jeton de renouvellement dans `server/.setup.json` ou `/data/.setup.json` sous Docker. Garde ce fichier privé. Les réglages de l’assistant prennent priorité sur les anciennes valeurs Spotify et le dossier de `.env`. Une installation déjà connectée conserve sa configuration tant que tu ne la modifies pas.
+
 
 ## Écouter et organiser ta musique
 
@@ -114,13 +124,34 @@ peuvent avoir la même durée.
 
 Cette installation utilise une **nouvelle base PostgreSQL locale** et un dossier de médias vide. Elle ne copie aucune donnée de l’installation classique. Si tu utilises déjà Spotifree, conserve ton installation et tes sauvegardes. Arrête les serveurs classiques avant de lancer Docker sur les mêmes ports.
 
-Une fois la [première image publiée](#publier-une-version-avec-github-actions), installe Docker avec le module Compose. Télécharge [compose.yaml](compose.yaml) et [.env.example](.env.example) dans un même dossier. Tu n’as besoin ni de Node.js ni de Python sur la machine.
+### Installation automatique sur Linux et macOS
+
+Installe Docker avec Compose v2 ou plus récent, Bash, curl et OpenSSL. Démarre Docker, puis exécute cette commande depuis ton compte habituel, sans cloner le dépôt.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lololerigoloo/Spotifree/main/install.sh -o install-spotifree.sh && bash install-spotifree.sh
+```
+
+Tu peux [lire le script](install.sh) avant de le lancer. Il crée `~/spotifree`, télécharge `compose.yaml`, génère deux mots de passe dans un fichier privé `.env`, lance les services et vérifie que l’API répond. Pour choisir un autre dossier vide, passe son chemin à la commande, par exemple `bash install-spotifree.sh "$HOME/ecole/container"`. Utilise uniquement un dossier de confiance.
+
+Ouvre [Spotifree](http://127.0.0.1:5020/) sur ce PC. Pour retrouver les identifiants du compte principal, exécute les commandes suivantes dans un terminal privé.
+
+```bash
+cd ~/spotifree
+grep '^ADMIN_' .env
+```
+
+Suis les étapes de la [première ouverture](#première-ouverture). Conserve le fichier `.env` avec tes sauvegardes privées. Relancer le script dans le même dossier conserve la configuration existante. Pour mettre à jour l’image, utilise les commandes du tableau ci-dessous depuis le dossier d’installation.
+
+### Installation manuelle
+
+Télécharge [compose.yaml](compose.yaml) et [.env.example](.env.example) dans un même dossier.
 
 1. Copie `.env.example` en `.env` dans ce dossier. Ce fichier est distinct de `server/.env`.
 2. Définis deux mots de passe uniques et différents pour `DB_PASSWORD` et `ADMIN_PASSWORD`. Note le premier en lieu sûr. PostgreSQL l’utilise à la création du volume. Le modifier dans le fichier seul ne change pas le mot de passe de la base existante.
 3. Dans ce dossier, exécute `docker compose up -d`. Docker télécharge les images et initialise la base.
 4. Ouvre [Spotifree sur le PC](http://127.0.0.1:5020/) et connecte-toi avec `admin` et ton mot de passe administrateur. Le client et l’API partagent le port 5020. Cette configuration Docker limite l’accès au PC. Pour le téléphone, utilise l’[installation classique](#installer-spotifree).
-5. Pour connecter Spotify, enregistre `http://127.0.0.1:3000/callback` comme adresse de retour dans le tableau de bord Spotify. Renseigne `CLIENT_ID` et `CLIENT_SECRET` dans `.env`, relance `docker compose up -d`, puis ouvre [la connexion Spotify](http://127.0.0.1:5020/login). Après autorisation, règle `CRAWLER_ENABLED=true` et relance la même commande.
+5. Connecte-toi avec le compte principal sur ce PC et suis les étapes de la [première ouverture](#première-ouverture).
 
 | Besoin | Commande |
 | --- | --- |
@@ -130,6 +161,18 @@ Une fois la [première image publiée](#publier-une-version-avec-github-actions)
 | Utiliser une version précise | Définir `SPOTIFREE_IMAGE=ghcr.io/lololerigoloo/spotifree:v1.0.0` dans `.env` avec une version publiée, puis relancer Compose |
 
 Sauvegarde les volumes `postgres` et `data` avant une mise à jour. Le second contient notamment les médias et le jeton Spotify. **Ne lance pas `docker compose down -v` sur ton installation** car cette option supprime les volumes.
+
+### Utiliser son propre dossier de musique
+
+L’image publiée ne contient aucun morceau de la bibliothèque du développeur. Chaque installation démarre avec sa propre base et sa propre bibliothèque vide. Les comptes connectés à un même serveur partagent les morceaux de ce serveur.
+
+Pour choisir un dossier visible sur ton ordinateur, télécharge [compose.music.yaml](compose.music.yaml) à côté de `compose.yaml` avant le premier démarrage. Crée un dossier vide nommé `music` à côté des deux fichiers, ou indique dans `.env` le chemin absolu d’un dossier dédié avec `MUSIC_DIR`. Le compte du conteneur (UID 1000 sous Linux) doit pouvoir y écrire. Lance ensuite :
+
+```sh
+docker compose -f compose.yaml -f compose.music.yaml up -d
+```
+
+Utilise les deux options `-f` à chaque démarrage et mise à jour. Sauvegarde aussi ce dossier. Sur une installation existante, ce montage masque les anciens médias du volume sans les effacer. Copie-les avant de basculer. Déposer directement des MP3 dans ce dossier ne les inscrit pas automatiquement au catalogue.
 
 ## Publier une version avec GitHub Actions
 
@@ -169,11 +212,10 @@ cp -n .env.example .env
 Dans `server/.env`, renseigne `ADMIN_USERNAME` et `ADMIN_PASSWORD` pour le compte principal. Pour activer l’accès mobile, mets `MOBILE_HOST=auto` ou indique l’adresse IPv4 privée du PC. Laisse cette valeur vide pour désactiver l’accès mobile. Redémarre le serveur après chaque modification.
 
 1. Configurer PostgreSQL dans `.env`. Pour Supabase, utiliser le pooler de session et `DB_SSL=true`. Le certificat se trouve dans `db/`. Le rôle qui applique le schéma doit pouvoir lire et écrire l'historique protégé par RLS. Le propriétaire de la table le peut par défaut.
-2. Dans le [tableau de bord Spotify](https://developer.spotify.com/dashboard), déclarer exactement `http://127.0.0.1:3000/callback` comme URI de redirection. Renseigner `CLIENT_ID` et `CLIENT_SECRET`.
-3. Appliquer le schéma avec `npm run seed`. Ce script conserve les morceaux existants.
-4. Lancer `npm start` et le laisser tourner. Le même processus sert l’API sur le port 5020 et la connexion Spotify sur le port 3000. Le frontend Vite utilise le port 5173.
-5. Pour une première connexion ou une nouvelle autorisation, ouvrir [la connexion Spotify](http://127.0.0.1:5020/login) et autoriser `user-read-recently-played` et `user-read-currently-playing`. Spotify revient sur le port 3000. Le serveur enregistre le jeton dans `.env` puis redirige vers [la confirmation](http://127.0.0.1:3000/spotify). Le lien de retour est à usage unique. Le compte est repris au prochain cycle et aux démarrages suivants.
-6. Ouvrir [Swagger](http://127.0.0.1:5020/api/) ou [l’état du crawler](http://127.0.0.1:5020/crawler/status). Pour désactiver le démarrage automatique, définir `CRAWLER_ENABLED=false`. La commande `npm run token` reste disponible pour lancer uniquement la connexion, sans l’API.
+2. Appliquer le schéma avec `npm run seed`. Ce script conserve les morceaux existants.
+3. Lancer `npm start` et le laisser tourner. Le même processus sert l’API sur le port 5020 et la connexion Spotify sur le port 3000. Le frontend Vite utilise le port 5173.
+
+4. Ouvrir [Swagger](http://127.0.0.1:5020/api/) ou [l’état du crawler](http://127.0.0.1:5020/crawler/status) pour vérifier le serveur.
 
 Une fois le serveur lancé, ouvre un autre terminal à la racine du projet et lance `npm --prefix client start`. Rejoins ensuite [l’écran de connexion](#se-connecter).
 
